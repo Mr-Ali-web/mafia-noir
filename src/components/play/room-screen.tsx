@@ -732,7 +732,9 @@ function PlayerGrid({ state, act, pending }: { state: RoomView; act: ScreenProps
       <div className="flex items-center justify-between">
         <h2 className="font-display text-xl text-ivory">Stol</h2>
         <span className="text-[11px] text-muted">
-          {state.players.filter((p) => p.alive).length} tirik · {state.players.length} o‘tirgan
+          {state.phase === "lobby"
+            ? `${state.players.length} o‘tirgan`
+            : `${state.players.filter((p) => p.alive).length} tirik · ${state.players.length} o‘tirgan`}
         </span>
       </div>
       <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">

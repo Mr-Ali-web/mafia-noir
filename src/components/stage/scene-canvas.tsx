@@ -464,7 +464,7 @@ export default function SceneCanvas({
         camera={
           variant === "hero"
             ? { position: [0, 1.92, 6.5], fov: 34 }
-            : { position: [0, 4.3, 6.1], fov: 42 }
+            : { position: [0, 3.9, 5.3], fov: 42 }
         }
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         onCreated={({ gl, camera }) => {
