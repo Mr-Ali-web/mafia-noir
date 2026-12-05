@@ -86,7 +86,7 @@ export default function HomePage() {
             {STEPS.map((step) => (
               <li key={step.index} className="bg-[#101019] p-6">
                 <div className="flex items-start justify-between gap-4">
-                  <span className="font-display text-[44px] leading-none text-rose/90">{step.index}</span>
+                  <span className="font-display text-[44px] leading-none text-rose">{step.index}</span>
                   <span className="tag rounded-full border border-[rgba(245,240,232,0.12)] px-2.5 py-1">
                     {step.meta}
                   </span>
@@ -187,7 +187,7 @@ export default function HomePage() {
                   <CharacterPortrait character={character.id} size={56} />
                   <div className="min-w-0">
                     <h3 className="truncate font-display text-xl text-ivory">{character.name}</h3>
-                    <p className="mt-0.5 text-[11px] uppercase tracking-[0.16em] text-rose/90">
+                    <p className="mt-0.5 text-[11px] uppercase tracking-[0.16em] text-rose">
                       {character.epithet}
                     </p>
                   </div>
