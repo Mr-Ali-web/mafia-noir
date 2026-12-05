@@ -1,6 +1,31 @@
 import type { NextRequest } from "next/server";
-import { apiError, json } from "@/lib/http/api";
-import { appBaseUrl, escapeHtml, sendTelegramMessage, welcomeText } from "@/lib/telegram/bot";
+import { json } from "@/lib/http/api";
+import { listRooms } from "@/lib/rooms/store";
+import {
+  appBaseUrl,
+  getBotUsername,
+  keyboard,
+  sendTelegramMessage,
+  startKeyboard,
+  urlButton,
+  webAppButton,
+  type InlineButton,
+} from "@/lib/telegram/bot";
+import {
+  copy,
+  helpText,
+  inviteLink,
+  inviteNeedText,
+  inviteText,
+  miniAppUrl,
+  parseCommand,
+  resolveLocale,
+  roomCodeFromPayload,
+  roomText,
+  roomsText,
+  unknownText,
+  welcomeText,
+} from "@/lib/telegram/messages";
 
 export const dynamic = "force-dynamic";
 
@@ -8,7 +33,7 @@ interface TelegramMessage {
   message_id: number;
   text?: string;
   chat: { id: number; type: string };
-  from?: { first_name?: string; username?: string };
+  from?: { first_name?: string; username?: string; language_code?: string };
 }
 
 interface TelegramUpdate {
@@ -29,56 +54,112 @@ export async function POST(request: NextRequest) {
   if (secret && request.headers.get("x-telegram-bot-api-secret-token") !== secret) {
     return json({ ok: false, error: "unauthorized" }, 401);
   }
+
+  let update: TelegramUpdate;
   try {
-    const update = (await request.json()) as TelegramUpdate;
-    const message = update.message;
-    if (!message?.text) return json({ ok: true });
+    update = (await request.json()) as TelegramUpdate;
+  } catch {
+    return json({ ok: true, command: null, note: "invalid json" });
+  }
 
-    const base = appBaseUrl(request.url);
-    const isPrivate = message.chat.type === "private";
-    const text = message.text.trim();
-    const [command, ...rest] = text.split(/\s+/);
-    const commandName = command.replace(/^\//, "").split("@")[0].toLowerCase();
-    const payload = rest[0] ?? "";
-    const roomCode = payload.startsWith("room_") ? payload.slice(5).toUpperCase() : null;
+  const message = update.message;
+  if (!message?.text) return json({ ok: true, command: null });
 
-    if (commandName === "start" || commandName === "play" || commandName === "yangi") {
-      const reply = sendTelegramMessage({
+  const base = appBaseUrl(request.url);
+  const locale = resolveLocale(message.from?.language_code);
+  const text = copy(locale);
+  const isPrivate = message.chat.type === "private";
+  const useWebApp = isPrivate && base.startsWith("https://");
+  const button = (label: string, target: string): InlineButton =>
+    useWebApp ? webAppButton(label, target) : urlButton(label, target);
+
+  try {
+    const parsed = parseCommand(message.text);
+    if (!parsed) {
+      if (!message.text.trim().startsWith("/")) return json({ ok: true, command: null });
+      const delivered = await sendTelegramMessage({
         chatId: message.chat.id,
-        text: welcomeText(message.from?.first_name),
-        buttonUrl: `${base}/play${roomCode ? `?join=${encodeURIComponent(roomCode)}` : ""}`,
-        buttonText: isPrivate ? "Xonaga kirish" : "Mini appni ochish",
-        webApp: isPrivate && base.startsWith("https://"),
+        text: unknownText(locale),
+        markup: keyboard([[button(text.button, miniAppUrl(base))]]),
       });
-      const ok = await reply;
-      return json({ ok: true, delivered: ok });
+      return json({ ok: true, command: "unknown", locale, delivered });
     }
 
-    if (commandName === "help" || commandName === "yordam") {
-      await sendTelegramMessage({
+    if (parsed.name === "help") {
+      const delivered = await sendTelegramMessage({
         chatId: message.chat.id,
-        text: [
-          "<b>Buyruqlar</b>",
-          "/start — mini appni ochish",
-          "/play — xonaga kirish",
-          "/room — joriy xona kodini yuborish",
-          "",
-          "O‘yin ichida: <i>Qabulxona</i> — xona ochish yoki kod bilan kirish.",
-        ].join("\n"),
+        text: helpText(locale),
       });
-      return json({ ok: true });
+      return json({ ok: true, command: parsed.name, locale, delivered });
     }
 
-    if (commandName === "room") {
-      await sendTelegramMessage({
+    if (parsed.name === "rooms") {
+      const open = listRooms(Date.now())
+        .filter((room) => room.phase === "lobby")
+        .slice(0, 5);
+      const rows: InlineButton[][] = open.map((room) => [
+        button(`${room.code} · ${room.players}/${room.seats}`, miniAppUrl(base, room.code)),
+      ]);
+      rows.push([button(text.button, miniAppUrl(base))]);
+      const delivered = await sendTelegramMessage({
         chatId: message.chat.id,
-        text: `Xona kodini <b>Qabulxona</b> ekranidan oling. Kod bilan kirish: ${escapeHtml(base)}/play`,
+        text: roomsText(locale, open),
+        markup: keyboard(rows),
       });
-      return json({ ok: true });
+      return json({
+        ok: true,
+        command: parsed.name,
+        locale,
+        rooms: open.map((room) => room.code),
+        delivered,
+      });
     }
 
-    return json({ ok: true });
+    if (parsed.name === "invite") {
+      const code = roomCodeFromPayload(parsed.payload);
+      if (!code) {
+        const delivered = await sendTelegramMessage({
+          chatId: message.chat.id,
+          text: inviteNeedText(locale),
+        });
+        return json({ ok: true, command: parsed.name, locale, delivered });
+      }
+      const username = await getBotUsername();
+      const reply = username
+        ? inviteText(locale, code, inviteLink(username, code))
+        : roomText(locale, code);
+      const delivered = await sendTelegramMessage({
+        chatId: message.chat.id,
+        text: reply,
+        markup: keyboard([[button(text.button, miniAppUrl(base, code))]]),
+      });
+      return json({ ok: true, command: parsed.name, locale, code, delivered });
+    }
+
+    if (parsed.name === "room") {
+      const code = roomCodeFromPayload(parsed.payload);
+      const delivered = await sendTelegramMessage({
+        chatId: message.chat.id,
+        text: code ? roomText(locale, code) : text.roomsHint,
+        markup: keyboard([[button(text.button, miniAppUrl(base, code))]]),
+      });
+      return json({ ok: true, command: parsed.name, locale, code, delivered });
+    }
+
+    const roomCode = roomCodeFromPayload(parsed.payload);
+    const delivered = await sendTelegramMessage({
+      chatId: message.chat.id,
+      text: welcomeText(locale, message.from?.first_name, roomCode),
+      markup: startKeyboard({
+        appUrl: base,
+        webApp: useWebApp,
+        roomCode,
+        buttonText: isPrivate ? text.button : text.groupButton,
+      }),
+    });
+    return json({ ok: true, command: parsed.name, locale, code: roomCode, delivered });
   } catch (error) {
-    return apiError(error);
+    console.error("telegram webhook failed", error);
+    return json({ ok: true, command: null, error: "handled" });
   }
 }

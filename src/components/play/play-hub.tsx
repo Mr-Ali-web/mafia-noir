@@ -8,6 +8,7 @@ import { createRoom, joinRoom, loadProfile, saveProfile, saveSession } from "@/l
 import { CharacterPicker } from "@/components/play/character-picker";
 import { SiteHeader } from "@/components/site-chrome";
 import { haptic, initTelegram, telegramInitData, telegramUserName } from "@/lib/telegram/webapp";
+import { roomCodeFromPayload } from "@/lib/telegram/messages";
 
 const TEMPOS = [
   { id: "tez", label: "Tez — kecha 45s, kun 90s", night: 45, day: 90, vote: 30 },
@@ -43,6 +44,11 @@ export function PlayHub({ initialCode }: { initialCode: string }) {
       const telegramName = telegramUserName(app);
       if (telegramName) {
         setName((current) => current || telegramName);
+      }
+      const deepCode = roomCodeFromPayload(app?.initDataUnsafe?.start_param ?? "");
+      if (deepCode) {
+        setCode(deepCode);
+        joinCardRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       }
     })();
     return () => {

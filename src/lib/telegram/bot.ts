@@ -1,9 +1,17 @@
+import { miniAppUrl } from "@/lib/telegram/messages";
+
+export type InlineButton =
+  | { text: string; url: string }
+  | { text: string; web_app: { url: string } };
+
+export interface InlineKeyboard {
+  inline_keyboard: InlineButton[][];
+}
+
 export interface TelegramSendInput {
   chatId: number | string;
   text: string;
-  buttonText?: string;
-  buttonUrl?: string;
-  webApp?: boolean;
+  markup?: InlineKeyboard;
 }
 
 export function appBaseUrl(requestUrl?: string): string {
@@ -19,19 +27,29 @@ export function appBaseUrl(requestUrl?: string): string {
   return "";
 }
 
+export function urlButton(text: string, url: string): InlineButton {
+  return { text, url };
+}
+
+export function webAppButton(text: string, url: string): InlineButton {
+  return { text, web_app: { url } };
+}
+
+export function keyboard(rows: InlineButton[][]): InlineKeyboard {
+  return { inline_keyboard: rows.filter((row) => row.length > 0) };
+}
+
 export function startKeyboard(input: {
   appUrl: string;
   webApp: boolean;
   roomCode?: string | null;
   buttonText?: string;
-}) {
-  const target = input.roomCode
-    ? `${input.appUrl}/play?join=${encodeURIComponent(input.roomCode)}`
-    : `${input.appUrl}/play`;
+}): InlineKeyboard {
+  const target = miniAppUrl(input.appUrl, input.roomCode);
   const button = input.webApp
-    ? { text: input.buttonText ?? "Xonaga kirish", web_app: { url: target } }
-    : { text: input.buttonText ?? "Xonaga kirish", url: target };
-  return { inline_keyboard: [[button]] };
+    ? webAppButton(input.buttonText ?? "Xonaga kirish", target)
+    : urlButton(input.buttonText ?? "Xonaga kirish", target);
+  return keyboard([[button]]);
 }
 
 export async function sendTelegramMessage(
@@ -46,17 +64,7 @@ export async function sendTelegramMessage(
     parse_mode: "HTML",
     disable_web_page_preview: true,
   };
-  if (input.buttonUrl) {
-    payload.reply_markup = {
-      inline_keyboard: [
-        [
-          input.webApp
-            ? { text: input.buttonText ?? "Xonaga kirish", web_app: { url: input.buttonUrl } }
-            : { text: input.buttonText ?? "Xonaga kirish", url: input.buttonUrl },
-        ],
-      ],
-    };
-  }
+  if (input.markup) payload.reply_markup = input.markup;
   try {
     const response = await fetch(url, {
       method: "POST",
@@ -70,20 +78,29 @@ export async function sendTelegramMessage(
   }
 }
 
-export function welcomeText(firstName?: string): string {
-  const greeting = firstName ? `Salom, ${escapeHtml(firstName)}.` : "Salom.";
-  return [
-    `🌒 <b>Mafia Noir</b>`,
-    `<i>Har bir kecha — yangi hikoya.</i>`,
-    "",
-    `${greeting} Bu 3D mafiya sahnasi: xona och, personajni tanla, do‘stlaringni taklif qil.`,
-    "",
-    "• 5–10 o‘yinchi, rollar avtomatik taqsimlanadi",
-    "• Kecha harakatlari va kunduzgi ovoz berish real vaqtda",
-    "• Komissar, doktor, don va fuqarolar bir stolda",
-    "",
-    "Pastdagi tugma orqali xonaga kir.",
-  ].join("\n");
+let cachedUsername: string | null = null;
+
+export async function getBotUsername(
+  botToken: string | undefined = process.env.TELEGRAM_BOT_TOKEN,
+): Promise<string | null> {
+  if (cachedUsername) return cachedUsername;
+  if (!botToken) return null;
+  try {
+    const response = await fetch(`https://api.telegram.org/bot${botToken}/getMe`, {
+      method: "GET",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) return null;
+    const body = (await response.json()) as { ok?: boolean; result?: { username?: string } };
+    const username = body.result?.username;
+    if (body.ok && username) {
+      cachedUsername = username;
+      return username;
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }
 
 export function escapeHtml(value: string): string {
