@@ -32,7 +32,7 @@ export function GameFrame({
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-3 pb-14 pt-7 sm:px-6 sm:pt-10">
+      <main id="main" className="mx-auto max-w-4xl px-3 pb-14 pt-7 sm:px-6 sm:pt-10">
         <div className="mx-auto max-w-[560px] px-1 text-center">
           <p className="shelf-eyebrow justify-center">Bir bosishda</p>
           <h1 className="mt-3 text-[clamp(1.9rem,5.5vw,2.7rem)] font-semibold leading-[1.02] tracking-[-0.03em]">

@@ -26,7 +26,7 @@ async function call(method, payload) {
 const commands = {
   uz: [
     { command: "start", description: "Mini appni ochish" },
-    { command: "games", description: "O‘yinlar javoni — 7 ta o‘yin" },
+    { command: "games", description: "O‘yinlar javoni — 10 ta o‘yin" },
     { command: "shaxmat", description: "Sherik bilan shaxmat" },
     { command: "play", description: "Xona ochish yoki kod bilan kirish" },
     { command: "rooms", description: "Ochiq xonalar ro‘yxati" },

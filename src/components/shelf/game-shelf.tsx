@@ -83,7 +83,7 @@ export function GameShelf() {
         </div>
       </header>
 
-      <main>
+      <main id="main">
         <section className="relative overflow-hidden border-b border-[var(--sh-line)]">
           <div
             aria-hidden="true"
@@ -167,7 +167,7 @@ export function GameShelf() {
               Kuting, yuklamang — shunchaki o‘ynang
             </h2>
             <p className="mt-2 max-w-[56ch] text-sm text-[var(--sh-muted)]">
-              Besh qisqa o‘yin, har biri telefonda ham, kompyuterda ham ishlaydi.
+              Sakkiz qisqa o‘yin, har biri telefonda ham, kompyuterda ham ishlaydi.
             </p>
             <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {QUICK_GAMES.map((game) => (

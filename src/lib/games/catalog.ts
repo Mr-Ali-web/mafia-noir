@@ -85,6 +85,36 @@ export const GAMES: GameMeta[] = [
     category: "quick",
     accent: "#DB2777",
   },
+  {
+    id: "minesweeper",
+    title: "Mina maydoni",
+    tagline: "81 katakda 10 mina. Raqamlar qo‘shni minalar sonini aytadi — bayroq qo‘yib tozalang.",
+    players: "1",
+    minutes: "2–6",
+    href: "/games/minesweeper",
+    category: "quick",
+    accent: "#6D28D9",
+  },
+  {
+    id: "slide",
+    title: "Sirpanish",
+    tagline: "1–8 plitkalarni tartibga soling. Bo‘sh katak yonidagi plitka sirpanadi.",
+    players: "1",
+    minutes: "1–4",
+    href: "/games/slide",
+    category: "quick",
+    accent: "#0EA5E9",
+  },
+  {
+    id: "math-sprint",
+    title: "Tez hisob",
+    tagline: "45 soniyada imkon qadar ko‘p misol yeching — ketma-ket javoblar ballni oshiradi.",
+    players: "1",
+    minutes: "1",
+    href: "/games/math-sprint",
+    category: "quick",
+    accent: "#EF6C00",
+  },
 ];
 
 export const PARTNER_GAMES = GAMES.filter((game) => game.category === "partner");
