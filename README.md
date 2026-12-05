@@ -71,3 +71,5 @@ Xonalar jarayon xotirasida saqlanadi: bitta instansiya uchun ishlaydi, server qa
 ## Deploy
 
 Vercel: repo’ni import qiling, `APP_URL` va `TELEGRAM_BOT_TOKEN` ni qo‘shing, keyin webhook skriptini ishga tushiring.
+
+Render: repoda `render.yaml` bor — Render’da **New → Blueprint** ni tanlab `Mr-Ali-web/mafia-noir` reponi ulang. Blueprint `mafia-noir` web servisini (free, frankfurt, Node 22) yaratadi va `APP_URL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` qiymatlarini so‘raydi. Deploy tugagach manzilni `APP_URL` ga yozing va `npm run telegram:webhook` ni ishga tushiring.
