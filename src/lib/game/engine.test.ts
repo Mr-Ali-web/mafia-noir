@@ -344,4 +344,42 @@ describe("night killer selection", () => {
     mafia.alive = false;
     expect(mafiaKiller(room)).toBeNull();
   });
+
+  it("matches the reference ordering across generated rooms", () => {
+    const reference = (room: Room): Player | null => {
+      const order = room.players
+        .filter((p) => p.alive && p.team === "mafia")
+        .sort((a, b) => {
+          if (a.role === "don") return -1;
+          if (b.role === "don") return 1;
+          return a.joinedAt - b.joinedAt;
+        });
+      return order[0] ?? null;
+    };
+    let seed = 20261205;
+    const next = () => {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      return seed / 0x7fffffff;
+    };
+    for (let round = 0; round < 200; round += 1) {
+      const room = started();
+      const don = byRole(room, "don");
+      const mafia = byRole(room, "mafia");
+      room.players.forEach((player) => {
+        player.joinedAt = T0 + Math.floor(next() * 1000);
+        player.alive = next() > 0.3;
+      });
+      if (round % 5 === 0) don.alive = false;
+      if (round % 7 === 0) don.role = "civilian";
+      if (round % 7 === 0) don.team = "town";
+      if (round % 3 === 0) {
+        mafia.role = "don";
+        mafia.team = "mafia";
+        if (round % 5 !== 0) don.role = "mafia";
+      }
+      expect(mafiaKiller(room)?.id ?? null, `round ${round}`).toBe(
+        reference(room)?.id ?? null,
+      );
+    }
+  });
 });
