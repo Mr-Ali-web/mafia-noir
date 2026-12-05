@@ -7,17 +7,21 @@ export function buildView(room: Room, viewerId: string | null, now: number): Roo
   const killer = mafiaKiller(room);
   const mafiaViewer = Boolean(viewer && viewer.team === "mafia" && inGame);
 
-  const players: PublicPlayer[] = room.players.map((p) => ({
-    id: p.id,
-    name: p.name,
-    character: p.character,
-    alive: p.alive,
-    ready: p.ready,
-    isHost: p.id === room.hostId,
-    hasVoted: room.votes[p.id] !== undefined,
-    acted: mafiaViewer && p.team === "mafia" && Boolean(room.night.killBy),
-    ...(room.phase === "finished" ? { role: p.role } : {}),
-  }));
+  const finished = room.phase === "finished";
+  const players: PublicPlayer[] = room.players.map((p) => {
+    const row: PublicPlayer = {
+      id: p.id,
+      name: p.name,
+      character: p.character,
+      alive: p.alive,
+      ready: p.ready,
+      isHost: p.id === room.hostId,
+      hasVoted: room.votes[p.id] !== undefined,
+      acted: mafiaViewer && p.team === "mafia" && Boolean(room.night.killBy),
+    };
+    if (finished) row.role = p.role;
+    return row;
+  });
 
   const allReady = room.players.length > 0 && room.players.every((p) => p.ready);
   const canStart = room.phase === "lobby" && room.players.length >= MIN_PLAYERS && allReady;

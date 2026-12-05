@@ -6,6 +6,7 @@ import {
   advance,
   createRoom,
   makeRoomCode,
+  mafiaKiller,
   normalizeName,
   normalizeRoomCode,
   removePlayer,
@@ -306,5 +307,41 @@ describe("privacy", () => {
     const gameView = started();
     const view = buildView(gameView, gameView.players[0].id, T0 + 500);
     expect(view.you?.role).not.toBeNull();
+  });
+
+  it("reveals every role to everyone once the game is finished", () => {
+    const room = started();
+    room.phase = "finished";
+    const view = buildView(room, room.players[3].id, T0 + 500);
+    expect(view.players.map((p) => p.id)).toEqual(room.players.map((p) => p.id));
+    expect(view.players.map((p) => p.role)).toEqual(room.players.map((p) => p.role));
+  });
+});
+
+describe("night killer selection", () => {
+  it("picks the don even when the don joined after another mafia", () => {
+    const room = started();
+    const don = byRole(room, "don");
+    const mafia = byRole(room, "mafia");
+    don.joinedAt = T0 + 1000;
+    mafia.joinedAt = T0 + 1;
+    expect(mafiaKiller(room)).toBe(don);
+  });
+
+  it("falls back to the earliest-joined mafia and skips the dead", () => {
+    const room = started();
+    const don = byRole(room, "don");
+    const mafia = byRole(room, "mafia");
+    const extra = byRole(room, "doctor");
+    extra.role = "mafia";
+    extra.team = "mafia";
+    don.alive = false;
+    mafia.joinedAt = T0 + 5;
+    extra.joinedAt = T0 + 2;
+    expect(mafiaKiller(room)).toBe(extra);
+    extra.alive = false;
+    expect(mafiaKiller(room)).toBe(mafia);
+    mafia.alive = false;
+    expect(mafiaKiller(room)).toBeNull();
   });
 });

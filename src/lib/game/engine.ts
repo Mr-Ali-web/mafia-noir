@@ -333,14 +333,17 @@ export function alivePlayers(room: Room): Player[] {
 }
 
 export function mafiaKiller(room: Room): Player | null {
-  const mafia = alivePlayers(room)
-    .filter((p) => p.team === "mafia")
-    .sort((a, b) => {
-      if (a.role === "don") return -1;
-      if (b.role === "don") return 1;
-      return a.joinedAt - b.joinedAt;
-    });
-  return mafia[0] ?? null;
+  let killer: Player | null = null;
+  for (const player of room.players) {
+    if (!player.alive || player.team !== "mafia") continue;
+    if (!killer) {
+      killer = player;
+      continue;
+    }
+    if (killer.role === "don") continue;
+    if (player.role === "don" || player.joinedAt < killer.joinedAt) killer = player;
+  }
+  return killer;
 }
 
 export function nightActors(room: Room): Player[] {
