@@ -44,12 +44,17 @@ export function startKeyboard(input: {
   webApp: boolean;
   roomCode?: string | null;
   buttonText?: string;
+  shelfText?: string;
 }): InlineKeyboard {
   const target = miniAppUrl(input.appUrl, input.roomCode);
   const button = input.webApp
     ? webAppButton(input.buttonText ?? "Xonaga kirish", target)
     : urlButton(input.buttonText ?? "Xonaga kirish", target);
-  return keyboard([[button]]);
+  const rows: InlineButton[][] = [[button]];
+  if (input.shelfText) {
+    rows.push([urlButton(input.shelfText, `${input.appUrl.replace(/\/$/, "")}/play`)]);
+  }
+  return keyboard(rows);
 }
 
 export async function sendTelegramMessage(

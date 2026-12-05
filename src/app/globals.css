@@ -469,3 +469,303 @@ p {
     transition-duration: 0.001ms !important;
   }
 }
+/* ---- Game Shelf (light storefront surface) ---- */
+.shelf {
+  --sh-bg: #f4f1fb;
+  --sh-surface: #ffffff;
+  --sh-text: #1a1533;
+  --sh-muted: #575171;
+  --sh-line: #e6e0f7;
+  --sh-accent: #5b3df5;
+  --sh-accent-deep: #4527d6;
+  --sh-accent-soft: #ece7ff;
+  --sh-radius: 22px;
+  --sh-shadow-1: 0 1px 2px rgba(26, 21, 51, 0.06), 0 10px 26px -18px rgba(26, 21, 51, 0.35);
+  --sh-shadow-2: 0 26px 60px -32px rgba(91, 61, 245, 0.55);
+  background: var(--sh-bg);
+  color: var(--sh-text);
+  color-scheme: light;
+  min-height: 100svh;
+  overflow-x: clip;
+}
+
+.shelf :focus-visible {
+  outline: 2px solid var(--sh-accent);
+  outline-offset: 3px;
+}
+
+.shelf-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--sh-accent);
+}
+
+.shelf-eyebrow::before {
+  content: "";
+  width: 22px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--sh-accent);
+}
+
+.shelf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 1.4rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: var(--sh-accent);
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 180ms var(--ease-out),
+    transform 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out);
+  box-shadow: 0 14px 30px -18px rgba(91, 61, 245, 0.9);
+}
+
+.shelf-btn:hover {
+  background: var(--sh-accent-deep);
+}
+
+.shelf-btn:active {
+  transform: translateY(1px) scale(0.995);
+}
+
+.shelf-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.shelf-btn-ghost {
+  background: var(--sh-surface);
+  color: var(--sh-text);
+  border-color: var(--sh-line);
+  box-shadow: none;
+}
+
+.shelf-btn-ghost:hover {
+  background: var(--sh-accent-soft);
+  border-color: #cfc4f7;
+}
+
+.shelf-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 0.95rem;
+  border-radius: 14px;
+  border: 1px solid var(--sh-line);
+  background: var(--sh-surface);
+  color: var(--sh-text);
+  font: inherit;
+  font-size: 0.9375rem;
+  transition:
+    border-color 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out);
+}
+
+.shelf-input::placeholder {
+  color: #8b85a3;
+}
+
+.shelf-input:focus {
+  outline: none;
+  border-color: var(--sh-accent);
+  box-shadow: 0 0 0 3px rgba(91, 61, 245, 0.16);
+}
+
+.shelf-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--sh-surface);
+  border: 1px solid var(--sh-line);
+  border-radius: var(--sh-radius);
+  overflow: hidden;
+  box-shadow: var(--sh-shadow-1);
+  transition:
+    transform 220ms var(--ease-out),
+    box-shadow 220ms var(--ease-out),
+    border-color 220ms var(--ease-out);
+}
+
+.shelf-tile:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--sh-shadow-2);
+  border-color: color-mix(in srgb, var(--tile-accent, #5b3df5) 40%, var(--sh-line));
+}
+
+.shelf-tile:active {
+  transform: translateY(-1px) scale(0.995);
+}
+
+.shelf-tile__art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 8;
+  background:
+    radial-gradient(
+      120% 100% at 20% 0%,
+      color-mix(in srgb, var(--tile-accent, #5b3df5) 18%, #fff),
+      #fff 78%
+    );
+  border-bottom: 1px solid var(--sh-line);
+}
+
+.shelf-tile__art svg {
+  width: min(58%, 220px);
+  height: auto;
+  filter: drop-shadow(0 10px 18px rgba(26, 21, 51, 0.14));
+  transition: transform 240ms var(--ease-out);
+}
+
+.shelf-tile:hover .shelf-tile__art svg {
+  transform: translateY(-2px) scale(1.03);
+}
+
+.shelf-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 0.55rem;
+  border-radius: 999px;
+  background: var(--sh-accent-soft);
+  color: var(--sh-accent-deep);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.shelf-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--sh-muted);
+}
+
+.shelf-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.shelf-play {
+  margin-left: auto;
+  color: var(--sh-accent);
+  font-weight: 700;
+}
+
+.shelf-soft {
+  background: var(--sh-surface);
+  border: 1px solid var(--sh-line);
+  border-radius: var(--sh-radius);
+  box-shadow: var(--sh-shadow-1);
+}
+
+.shelf-scan {
+  display: grid;
+  gap: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shelf-tile,
+  .shelf-tile__art svg,
+  .shelf-btn {
+    transition: none;
+  }
+}
+.mem-card {
+  perspective: 700px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mem-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 320ms var(--ease-out);
+}
+
+.mem-card[data-flipped="true"] .mem-inner {
+  transform: rotateY(180deg);
+}
+
+.mem-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.mem-back {
+  transform: rotateY(180deg);
+  background: #fff;
+  border: 1px solid var(--sh-line);
+}
+
+.xo-cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid var(--sh-line);
+  font-weight: 700;
+  transition:
+    background-color 160ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+
+.xo-cell:hover:not(:disabled) {
+  background: var(--sh-accent-soft);
+}
+
+.xo-cell[data-win="true"] {
+  background: #dcf5e6;
+  border-color: #86d3a6;
+}
+
+.target {
+  animation: target-pop 200ms var(--ease-out);
+}
+
+@keyframes target-pop {
+  from {
+    transform: scale(0.55);
+    opacity: 0.35;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mem-inner,
+  .xo-cell,
+  .target {
+    transition: none;
+    animation: none;
+  }
+}

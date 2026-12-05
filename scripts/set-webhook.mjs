@@ -26,6 +26,8 @@ async function call(method, payload) {
 const commands = {
   uz: [
     { command: "start", description: "Mini appni ochish" },
+    { command: "games", description: "O‘yinlar javoni — 7 ta o‘yin" },
+    { command: "shaxmat", description: "Sherik bilan shaxmat" },
     { command: "play", description: "Xona ochish yoki kod bilan kirish" },
     { command: "rooms", description: "Ochiq xonalar ro‘yxati" },
     { command: "invite", description: "Do‘stni xonaga taklif qilish" },
@@ -33,6 +35,8 @@ const commands = {
   ],
   ru: [
     { command: "start", description: "Открыть mini app" },
+    { command: "games", description: "Полка игр — 7 игр" },
+    { command: "shaxmat", description: "Шахматы с другом" },
     { command: "play", description: "Создать комнату или войти по коду" },
     { command: "rooms", description: "Список открытых комнат" },
     { command: "invite", description: "Пригласить друга в комнату" },
@@ -40,6 +44,8 @@ const commands = {
   ],
   en: [
     { command: "start", description: "Open the mini app" },
+    { command: "games", description: "Game shelf — 7 games" },
+    { command: "shaxmat", description: "Chess with a friend" },
     { command: "play", description: "Create a room or join by code" },
     { command: "rooms", description: "List open rooms" },
     { command: "invite", description: "Invite a friend to a room" },

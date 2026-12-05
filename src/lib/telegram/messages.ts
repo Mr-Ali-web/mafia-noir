@@ -28,6 +28,12 @@ const ALIASES: Record<string, string> = {
   xona: "room",
   invite: "invite",
   taklif: "invite",
+  games: "games",
+  oyinlar: "games",
+  javon: "games",
+  chess: "chess",
+  shaxmat: "chess",
+  shahmat: "chess",
   help: "help",
   yordam: "help",
 };
@@ -67,19 +73,34 @@ const COPY = {
     groupButton: "Mini appni ochish",
     welcomeTitle: "🌒 <b>Mafia Noir</b>\n<i>Har bir kecha — yangi hikoya.</i>",
     welcomeBody:
-      "Bu 3D mafiya sahnasi: xona och, personajni tanla, do‘stlaringni taklif qil.\n\n• 5–10 o‘yinchi, rollar avtomatik taqsimlanadi\n• Kecha harakatlari va kunduzgi ovoz berish real vaqtda\n• Komissar, doktor, don va fuqarolar bir stolda",
+      "Bu 3D mafiya sahnasi: xona och, personajni tanla, do‘stlaringni taklif qil.\n\n• 5–10 o‘yinchi, rollar avtomatik taqsimlanadi\n• Kecha harakatlari va kunduzgi ovoz berish real vaqtda\n• Komissar, doktor, don va fuqarolar bir stolda\n\n🎲 Yana: /games — shaxmat va 5 qisqa o‘yin.",
     greeting: (name: string) => (name ? `Salom, ${escapeHtml(name)}.` : "Salom."),
     invited: (code: string) => `Seni <b>${escapeHtml(code)}</b> xonasiga taklif qilishdi. Tugmani bos.`,
     help: [
       "<b>Buyruqlar</b>",
       "/start — mini appni ochish",
+      "/games — o‘yinlar javoni (7 ta)",
+      "/shaxmat — sherik bilan shaxmat",
       "/play — xona ochish yoki kod bilan kirish",
       "/rooms — ochiq xonalar ro‘yxati",
       "/invite KOD — do‘stni taklif qilish havolasi",
       "/help — yordam",
       "",
-      "O‘yin ichida: <i>Qabulxona</i> — xona ochish yoki kod bilan kirish.",
+      "O‘yin ichida: <i>Javon</i> — o‘yin tanlash, <i>Mafia</i> — xona ochish.",
     ].join("\n"),
+    gamesTitle: "🎲 <b>O‘yinlar javoni</b> — 7 ta",
+    gamesBody: [
+      "♟ <b>Shaxmat</b> — sherik bilan, 2 kishi",
+      "🎭 <b>Mafia Noir</b> — 5–10 kishi, rollar bilan",
+      "⭕ <b>X va O</b> — botga qarshi yoki do‘st bilan",
+      "🔢 <b>2048</b> · 🃏 <b>Juftliklar</b> · 🐍 <b>Ilon</b> · 🎯 <b>Nishon</b>",
+      "",
+      "Shaxmat uchun stol oching, kodni do‘stingizga yuboring.",
+    ].join("\n"),
+    gamesButton: "Javonni ochish",
+    chessButton: "Shaxmat stoli",
+    chessText:
+      "♟ <b>Shaxmat</b>\nStol oching yoki do‘stingiz yuborgan kod bilan qo‘shiling. Oq tomon — stol egasida, qora — mehmonda.",
     roomsTitle: (count: number) => `🟢 <b>Ochiq xonalar</b> — ${count}`,
     roomsEmpty: "Hozircha ochiq xona yo‘q. Birinchisini sen och.",
     roomsHint: "Kod bilan kirish uchun /play dan foydalan.",
@@ -97,17 +118,32 @@ const COPY = {
     groupButton: "Открыть mini app",
     welcomeTitle: "🌒 <b>Mafia Noir</b>\n<i>Каждая ночь — новая история.</i>",
     welcomeBody:
-      "Это 3D-сцена мафии: создай комнату, выбери персонажа, позови друзей.\n\n• 5–10 игроков, роли раздаются автоматически\n• Ночные действия и дневное голосование в реальном времени\n• Комиссар, доктор, дон и мирные за одним столом",
+      "Это 3D-сцена мафии: создай комнату, выбери персонажа, позови друзей.\n\n• 5–10 игроков, роли раздаются автоматически\n• Ночные действия и дневное голосование в реальном времени\n• Комиссар, доктор, дон и мирные за одним столом\n\n🎲 Ещё: /games — шахматы и 5 быстрых игр.",
     greeting: (name: string) => (name ? `Привет, ${escapeHtml(name)}.` : "Привет."),
     invited: (code: string) => `Тебя пригласили в комнату <b>${escapeHtml(code)}</b>. Нажми кнопку.`,
     help: [
       "<b>Команды</b>",
       "/start — открыть mini app",
+      "/games — полка игр (7 штук)",
+      "/shaxmat — шахматы с другом",
       "/play — создать комнату или войти по коду",
       "/rooms — список открытых комнат",
       "/invite КОД — ссылка-приглашение для друга",
       "/help — помощь",
     ].join("\n"),
+    gamesTitle: "🎲 <b>Полка игр</b> — 7",
+    gamesBody: [
+      "♟ <b>Шахматы</b> — вдвоём, по коду",
+      "🎭 <b>Mafia Noir</b> — 5–10 игроков",
+      "⭕ <b>X и O</b> — против бота или с другом",
+      "🔢 <b>2048</b> · 🃏 <b>Пары</b> · 🐍 <b>Змейка</b> · 🎯 <b>Мишень</b>",
+      "",
+      "Для шахмат создай стол и отправь код другу.",
+    ].join("\n"),
+    gamesButton: "Открыть полку",
+    chessButton: "Шахматный стол",
+    chessText:
+      "♟ <b>Шахматы</b>\nСоздай стол или войди по коду друга. Белые — у хозяина стола, чёрные — у гостя.",
     roomsTitle: (count: number) => `🟢 <b>Открытые комнаты</b> — ${count}`,
     roomsEmpty: "Открытых комнат нет. Открой первую.",
     roomsHint: "Чтобы войти по коду, используй /play.",
@@ -125,17 +161,32 @@ const COPY = {
     groupButton: "Open mini app",
     welcomeTitle: "🌒 <b>Mafia Noir</b>\n<i>Every night is a new story.</i>",
     welcomeBody:
-      "A 3D mafia stage: open a room, pick a character, invite your friends.\n\n• 5–10 players, roles dealt automatically\n• Night actions and daytime voting in real time\n• Commissioner, doctor, don and citizens at one table",
+      "A 3D mafia stage: open a room, pick a character, invite your friends.\n\n• 5–10 players, roles dealt automatically\n• Night actions and daytime voting in real time\n• Commissioner, doctor, don and citizens at one table\n\n🎲 Also: /games — chess and 5 quick games.",
     greeting: (name: string) => (name ? `Hi, ${escapeHtml(name)}.` : "Hi."),
     invited: (code: string) => `You were invited to room <b>${escapeHtml(code)}</b>. Tap the button.`,
     help: [
       "<b>Commands</b>",
       "/start — open the mini app",
+      "/games — game shelf (7 games)",
+      "/shaxmat — chess with a friend",
       "/play — create a room or join by code",
       "/rooms — list open rooms",
       "/invite CODE — invite link for a friend",
       "/help — help",
     ].join("\n"),
+    gamesTitle: "🎲 <b>Game shelf</b> — 7",
+    gamesBody: [
+      "♟ <b>Chess</b> — two players, by code",
+      "🎭 <b>Mafia Noir</b> — 5–10 players",
+      "⭕ <b>X and O</b> — against the bot or a friend",
+      "🔢 <b>2048</b> · 🃏 <b>Pairs</b> · 🐍 <b>Snake</b> · 🎯 <b>Target</b>",
+      "",
+      "For chess, open a table and send the code to your friend.",
+    ].join("\n"),
+    gamesButton: "Open the shelf",
+    chessButton: "Chess table",
+    chessText:
+      "♟ <b>Chess</b>\nOpen a table or join with a friend’s code. White is the host, black is the guest.",
     roomsTitle: (count: number) => `🟢 <b>Open rooms</b> — ${count}`,
     roomsEmpty: "No open rooms yet. Open the first one.",
     roomsHint: "To join by code, use /play.",
@@ -180,6 +231,15 @@ export function roomsText(locale: BotLocale, rooms: RoomLine[]): string {
   if (rooms.length === 0) return `${text.roomsTitle(0)}\n\n${text.roomsEmpty}`;
   const lines = rooms.map((room) => `• ${text.roomLine(room.code, room.players, room.seats)}`);
   return [text.roomsTitle(rooms.length), "", ...lines, "", text.roomsHint].join("\n");
+}
+
+export function gamesText(locale: BotLocale): string {
+  const text = COPY[locale];
+  return `${text.gamesTitle}\n\n${text.gamesBody}`;
+}
+
+export function chessText(locale: BotLocale): string {
+  return COPY[locale].chessText;
 }
 
 export function roomText(locale: BotLocale, code: string): string {

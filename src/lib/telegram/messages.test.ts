@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  chessText,
+  gamesText,
   helpText,
   inviteLink,
   inviteText,
@@ -48,6 +50,9 @@ describe("parseCommand", () => {
     expect(parseCommand("/taklif AB12")?.name).toBe("invite");
     expect(parseCommand("/yordam")?.name).toBe("help");
     expect(parseCommand("/oyna")?.name).toBe("play");
+    expect(parseCommand("/oyinlar")?.name).toBe("games");
+    expect(parseCommand("/javon")?.name).toBe("games");
+    expect(parseCommand("/shaxmat")?.name).toBe("chess");
   });
 
   it("ignores plain text and unknown commands", () => {
@@ -130,5 +135,17 @@ describe("texts", () => {
     const text = roomsText("ru", []);
     expect(text).not.toContain("•");
     expect(text).toContain("0");
+  });
+
+  it("game shelf text names chess and the quick games in each locale", () => {
+    expect(gamesText("uz")).toContain("Shaxmat");
+    expect(gamesText("uz")).toContain("2048");
+    expect(gamesText("ru")).toContain("Шахматы");
+    expect(gamesText("en")).toContain("Chess");
+    expect(gamesText("en")).toContain("Snake");
+    for (const locale of ["uz", "ru", "en"] as const) {
+      expect(chessText(locale)).toContain("♟");
+      expect(helpText(locale)).toContain("/games");
+    }
   });
 });

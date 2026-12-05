@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import { PlayHub } from "@/components/play/play-hub";
+import { redirect } from "next/navigation";
+import { GameShelf } from "@/components/shelf/game-shelf";
 
 export const metadata: Metadata = {
-  title: "Qabulxona",
-  description: "Yangi mafiya xonasi och yoki do‘sting kodini kiriting.",
+  title: "O‘yinlar javoni",
+  description:
+    "Shaxmat, mafia va besh qisqa o‘yin bir joyda. Sherik bilan o‘ynang yoki bir bosishda boshlang.",
 };
 
 export default async function PlayPage({
@@ -13,6 +15,7 @@ export default async function PlayPage({
 }) {
   const params = await searchParams;
   const raw = Array.isArray(params.join) ? params.join[0] : params.join;
-  const initialCode = (raw ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5);
-  return <PlayHub initialCode={initialCode} />;
+  const code = (raw ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5);
+  if (code) redirect(`/play/mafia?join=${encodeURIComponent(code)}`);
+  return <GameShelf />;
 }

@@ -12,7 +12,9 @@ import {
   type InlineButton,
 } from "@/lib/telegram/bot";
 import {
+  chessText,
   copy,
+  gamesText,
   helpText,
   inviteLink,
   inviteNeedText,
@@ -93,6 +95,30 @@ export async function POST(request: NextRequest) {
       return json({ ok: true, command: parsed.name, locale, delivered });
     }
 
+    if (parsed.name === "games") {
+      const delivered = await sendTelegramMessage({
+        chatId: message.chat.id,
+        text: gamesText(locale),
+        markup: keyboard([
+          [button(text.gamesButton, `${base}/play`)],
+          [button(text.chessButton, `${base}/play/chess`)],
+        ]),
+      });
+      return json({ ok: true, command: parsed.name, locale, delivered });
+    }
+
+    if (parsed.name === "chess") {
+      const delivered = await sendTelegramMessage({
+        chatId: message.chat.id,
+        text: chessText(locale),
+        markup: keyboard([
+          [button(text.chessButton, `${base}/play/chess`)],
+          [button(text.gamesButton, `${base}/play`)],
+        ]),
+      });
+      return json({ ok: true, command: parsed.name, locale, delivered });
+    }
+
     if (parsed.name === "rooms") {
       const open = listRooms(Date.now())
         .filter((room) => room.phase === "lobby")
@@ -155,6 +181,7 @@ export async function POST(request: NextRequest) {
         webApp: useWebApp,
         roomCode,
         buttonText: isPrivate ? text.button : text.groupButton,
+        shelfText: text.gamesButton,
       }),
     });
     return json({ ok: true, command: parsed.name, locale, code: roomCode, delivered });
