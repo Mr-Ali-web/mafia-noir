@@ -142,12 +142,10 @@ export function ChessHub() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 pb-16 pt-10 sm:px-8 sm:pt-14">
+      <main id="main" className="mx-auto max-w-5xl px-4 pb-16 pt-10 sm:px-8 sm:pt-14">
         <div className="max-w-2xl">
           <p className="shelf-eyebrow">Sherik bilan · 2 o‘yinchi</p>
-          <h1 className="mt-4 text-[clamp(2rem,5.5vw,3rem)] font-semibold leading-[1.02] tracking-[-0.03em]">
-            Shaxmat stolini oching
-          </h1>
+          <h1 className="section-title mt-4">Shaxmat stolini oching</h1>
           <p className="mt-4 max-w-[54ch] text-[15px] leading-relaxed text-[var(--sh-muted)]">
             Oq tomon sizda. Kodni do‘stingizga yuboring — u qora bo‘lib qo‘shiladi.
             Rokirovka, o‘tish va piyoda ko‘tarilishi to‘liq qo‘llanadi.

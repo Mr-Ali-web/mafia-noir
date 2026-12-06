@@ -137,12 +137,16 @@ describe("texts", () => {
     expect(text).toContain("0");
   });
 
-  it("game shelf text names chess and the quick games in each locale", () => {
+  it("game shelf text names chess, mafia and the arcade in each locale", () => {
     expect(gamesText("uz")).toContain("Shaxmat");
-    expect(gamesText("uz")).toContain("2048");
+    expect(gamesText("uz")).toContain("Arcade");
+    expect(gamesText("uz")).toContain("Mafia Noir");
+    expect(gamesText("uz")).not.toContain("2048");
     expect(gamesText("ru")).toContain("Шахматы");
+    expect(gamesText("ru")).toContain("Arcade");
     expect(gamesText("en")).toContain("Chess");
-    expect(gamesText("en")).toContain("Snake");
+    expect(gamesText("en")).toContain("Arcade");
+    expect(gamesText("en")).not.toContain("Snake");
     for (const locale of ["uz", "ru", "en"] as const) {
       expect(chessText(locale)).toContain("♟");
       expect(helpText(locale)).toContain("/games");

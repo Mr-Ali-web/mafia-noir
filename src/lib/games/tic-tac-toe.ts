@@ -88,12 +88,17 @@ export function bestMove(board: Board, me: Mark): number | null {
     const column = index % 3;
     return Math.abs(row - 1) + Math.abs(column - 1);
   };
-  const ordered = [...moves].sort((a, b) => centerDistance(a) - centerDistance(b));
-  for (const index of ordered) {
-    board[index] = me;
+
+  for (const index of moves) {
+    board[index] = turn;
     const score = scoreBoard(board, me, 1, cache);
     board[index] = null;
-    if (score > bestScore) {
+    if (
+      score > bestScore ||
+      (score === bestScore &&
+        best !== null &&
+        centerDistance(index) < centerDistance(best))
+    ) {
       bestScore = score;
       best = index;
     }
@@ -101,8 +106,6 @@ export function bestMove(board: Board, me: Mark): number | null {
   return best;
 }
 
-export function chooseBotMove(board: Board, me: Mark): number | null {
-  return bestMove(board, me);
+export function opponent(mark: Mark): Mark {
+  return other(mark);
 }
-
-export { other as otherMark };

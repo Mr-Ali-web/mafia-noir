@@ -59,7 +59,7 @@ describe("tic-tac-toe rules", () => {
         const pick =
           turn === "X"
             ? (bestMove(current, "X") ?? free[0])
-            : free[Math.floor(((game * 7 + ply * 13) % 97) / 97 * free.length)];
+            : free[Math.floor((((game * 7 + ply * 13) % 97) / 97) * free.length)];
         current[pick] = turn;
         turn = turn === "X" ? "O" : "X";
       }

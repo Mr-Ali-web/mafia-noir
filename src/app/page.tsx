@@ -2,9 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { GameShelf } from "@/components/shelf/game-shelf";
 
 export const metadata: Metadata = {
-  title: "O‘yinlar javoni — sherik bilan va bir bosishda",
+  title: "Mafia Noir — 3D mafia, shaxmat va 20 ta arcade o‘yin",
   description:
-    "Shaxmat, mafia va sakkiz qisqa o‘yin bir joyda: 2048, juftliklar, ilon, nishon, mina maydoni, sirpanish, tez hisob va X-O.",
+    "Sherik bilan 3D mafia va shaxmat, bir bosishda ochiladigan 20 ta litsenziyalangan arcade o‘yin.",
 };
 
 export const viewport: Viewport = {
