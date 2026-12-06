@@ -1,62 +1,21 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { CopyLinkButton } from "@/components/shelf/copy-link";
 import { GameArt } from "@/components/shelf/game-art";
 import { HeroStage } from "@/components/shelf/hero-stage";
-import { TiltCard } from "@/components/shelf/tilt-card";
-import { ARCADE, PARTNER_GAMES, type GameMeta } from "@/lib/games/catalog";
+import { ARCADE, GAMES, type GameMeta } from "@/lib/games/catalog";
 import { ARCADE_LIMIT } from "@/lib/arcade/config";
 
-function GameTile({ game, index }: { game: GameMeta; index: number }) {
-  return (
-    <TiltCard className="h-full">
-      <Link
-        href={game.href}
-        className="shelf-tile group h-full"
-        style={{ "--tile-accent": game.accent } as React.CSSProperties}
-      >
-        <span className="tile-shine" aria-hidden="true" />
-        <div className="shelf-tile__art">
-          <span className="shelf-tile__index" aria-hidden="true">
-            {String(index + 1).padStart(2, "0")}
-          </span>
-          <GameArt id={game.id} />
-        </div>
-        <div className="flex flex-1 flex-col gap-2 p-4 sm:p-5">
-          <div className="flex items-center gap-2">
-            <h3 className="text-[17px] font-semibold tracking-[-0.01em]">{game.title}</h3>
-            {game.badge ? <span className="shelf-badge">{game.badge}</span> : null}
-          </div>
-          <p className="text-[13px] leading-relaxed text-[var(--sh-muted)]">{game.tagline}</p>
-          <div className="shelf-meta mt-auto pt-2">
-            <span>{game.players} o‘yinchi</span>
-            <span>{game.minutes} daq</span>
-            <span className="shelf-play">
-              O‘ynash
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path
-                  d="M3 8h9M8.5 3.5 13 8l-4.5 4.5"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </span>
-          </div>
-        </div>
-      </Link>
-    </TiltCard>
-  );
-}
+const ORDER = ["mafia", "chess", "arcade"] as const;
 
 function Wordmark() {
   return (
     <Link href="/" className="flex items-center gap-2.5" aria-label="Noir Arena — bosh sahifa">
       <Image src="/logo.svg" alt="" width={36} height={36} className="h-9 w-9 shrink-0" priority />
       <span className="flex flex-col leading-none">
-        <span className="text-[13px] font-semibold tracking-[0.16em]">NOIR ARENA</span>
-        <span className="mt-1 hidden text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--sh-muted)] sm:block">
+        <span className="text-[13px] font-semibold tracking-[0.18em]">NOIR ARENA</span>
+        <span className="mt-1 text-[9px] font-semibold uppercase tracking-[0.24em] text-[var(--lb-muted)]">
           Mafia · Shaxmat · Arcade
         </span>
       </span>
@@ -64,30 +23,35 @@ function Wordmark() {
   );
 }
 
-function ArcadeBanner() {
+function GameCard({ game, wide }: { game: GameMeta; wide?: boolean }) {
   return (
-    <Link href={ARCADE.href} className="arcade-banner group">
-      <div className="arcade-banner__art" aria-hidden="true">
-        <span className="arcade-mini arcade-mini--teal" />
-        <span className="arcade-mini arcade-mini--amber" />
-        <span className="arcade-mini arcade-mini--rose" />
-        <span className="arcade-mini arcade-mini--blue" />
-        <span className="arcade-mini arcade-mini--green" />
-        <span className="arcade-mini arcade-mini--rose" />
+    <Link
+      href={game.href}
+      className={wide ? "lb-card lb-card--wide" : "lb-card"}
+      style={{ "--lb-accent": game.accent } as CSSProperties}
+    >
+      <div className="lb-card__top">
+        <span className="lb-card__badge">{game.badge ?? "O‘yin"}</span>
+        <span className="lb-card__art" aria-hidden="true">
+          <GameArt id={game.id} />
+        </span>
       </div>
-      <div className="arcade-banner__body">
-        <span className="shelf-badge">Arcade</span>
-        <h3 className="mt-3 text-[22px] font-semibold tracking-[-0.02em]">{ARCADE.title}</h3>
-        <p className="mt-2 max-w-[48ch] text-[13px] leading-relaxed text-[var(--sh-muted)]">
-          {ARCADE.tagline}
-        </p>
-        <span className="shelf-play mt-4">
-          {ARCADE_LIMIT} ta o‘yinni ochish
+      <div>
+        <h3 className="lb-card__title">{game.title}</h3>
+        <p className="lb-card__tag">{game.tagline}</p>
+      </div>
+      <div className="lb-card__foot">
+        <div className="lb-meta">
+          <span>{game.players} o‘yinchi</span>
+          <span>{game.minutes} daq</span>
+        </div>
+        <span className="lb-go">
+          O‘ynash
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path
               d="M3 8h9M8.5 3.5 13 8l-4.5 4.5"
               stroke="currentColor"
-              strokeWidth="1.6"
+              strokeWidth="1.7"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
@@ -98,161 +62,172 @@ function ArcadeBanner() {
   );
 }
 
-export function GameShelf() {
+function TabIcon({ name }: { name: "home" | "mafia" | "chess" | "arcade" }) {
+  if (name === "home") {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+        <path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1Z" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (name === "mafia") {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M3 11c0-2.2 2.6-3 4.9-2.4 1.9.5 3.2 1.3 4.1 1.9.7-.6 2-1.4 4.1-1.9C18.4 8 21 8.8 21 11c0 2.1-2.4 3.6-5.2 3.1-1.6-.3-2.7-1-3.4-1.6-.5.6-1.6 1.3-3.4 1.6C6.2 14.6 3 13.1 3 11Z"
+          fill="currentColor"
+        />
+        <ellipse cx="8" cy="11" rx="1.5" ry="0.9" fill="#0b0b12" />
+        <ellipse cx="16" cy="11" rx="1.5" ry="0.9" fill="#0b0b12" />
+      </svg>
+    );
+  }
+  if (name === "chess") {
+    return (
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M9 3h6l-1 4h-1.2l.9 6.2c1.4.9 2.2 2.3 2.4 4.1H8.9c.2-1.8 1-3.2 2.4-4.1L12.2 3H9Z" />
+        <rect x="7.6" y="18.6" width="8.8" height="2.4" rx="1.1" />
+      </svg>
+    );
+  }
   return (
-    <div className="shelf">
-      <header className="sticky top-0 z-40 border-b border-[var(--sh-line)] bg-[rgba(246,242,235,0.86)] backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-8">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+      <rect x="3" y="7" width="18" height="11" rx="3.4" />
+      <path d="M7.5 12.5h3M9 11v3M15.5 12h.01M17.8 13.8h.01" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+const TABS = [
+  { key: "home" as const, label: "Uy", href: "/" },
+  { key: "mafia" as const, label: "Mafia", href: "/play/mafia" },
+  { key: "chess" as const, label: "Shaxmat", href: "/play/chess" },
+  { key: "arcade" as const, label: "Arcade", href: "/play/arcade" },
+];
+
+export function GameShelf() {
+  const games = ORDER.map((id) => GAMES.find((game) => game.id === id)).filter(
+    (game): game is GameMeta => Boolean(game),
+  );
+
+  return (
+    <div className="lobby">
+      <header className="lb-header">
+        <div className="lb-wrap lb-header__bar">
           <Wordmark />
-          <nav aria-label="Javon navigatsiyasi" className="flex items-center gap-2">
-            <Link
-              href="#javon"
-              className="hidden rounded-full px-3 py-2 text-[13px] font-medium text-[var(--sh-muted)] transition-colors hover:text-[var(--sh-text)] sm:inline-flex"
-            >
-              Javon
-            </Link>
-            <Link
-              href="/play/mafia"
-              className="hidden rounded-full px-3 py-2 text-[13px] font-medium text-[var(--sh-muted)] transition-colors hover:text-[var(--sh-text)] sm:inline-flex"
-            >
-              Mafia
-            </Link>
-            <Link href="/play/arcade" className="shelf-btn !min-h-[42px] !px-4 text-[13px]">
+          <div className="flex items-center gap-2">
+            <span className="lb-live">
+              <span className="lb-live__dot" aria-hidden="true" />
+              Jonli
+            </span>
+            <Link href={ARCADE.href} className="lb-btn lb-btn--ghost !min-h-[38px] !px-3 text-[12px]">
               Arcade
             </Link>
-          </nav>
+          </div>
         </div>
       </header>
 
-      <main id="main">
-        <section className="hero-section relative overflow-hidden border-b border-[var(--sh-line)]">
-          <div aria-hidden="true" className="hero-aurora pointer-events-none absolute inset-0" />
-          <div aria-hidden="true" className="hero-floor pointer-events-none absolute inset-x-0 bottom-0" />
-          <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-16 pt-10 sm:px-8 lg:grid-cols-[1.02fr_0.98fr] lg:gap-10 lg:pb-24 lg:pt-16">
-            <div className="max-w-xl">
-              <p className="shelf-eyebrow">
-                <span
-                  className="h-[7px] w-[7px] rounded-full bg-[var(--sh-accent)]"
-                  aria-hidden="true"
-                />
-                3D stol · {PARTNER_GAMES.length} ta sherik o‘yini · {ARCADE_LIMIT} ta arcade
-              </p>
-              <h1 className="display-hero mt-5">
-                Bugun nima
-                <span className="display-hero__accent">o‘ynaymiz?</span>
-              </h1>
-              <p className="hero-lede mt-6 max-w-[46ch]">
-                Ikki haqiqiy ko‘p o‘yinchi rejimi — shaxmat va mafia — yoki bir bosishda
-                ochiladigan {ARCADE_LIMIT} ta tayyor arcade o‘yin. Sherigingizni kod bilan
-                chaqiring, qolganini biz hal qilamiz.
-              </p>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <a href="#javon" className="shelf-btn shelf-btn--lg">
-                  Javonni ochish
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                    <path
-                      d="M3 8h9M8.5 3.5 13 8l-4.5 4.5"
-                      stroke="currentColor"
-                      strokeWidth="1.7"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </a>
-                <CopyLinkButton />
-              </div>
-              <ul className="hero-facts mt-8">
-                <li>Hisob shart emas</li>
-                <li>Telefonda ham silliq</li>
-                <li>O‘zbek, rus, ingliz</li>
-              </ul>
+      <main id="main" className="lb-wrap">
+        <section className="lb-hero">
+          <div>
+            <p className="lb-eyebrow">Kecha · Shaxmat · Arcade</p>
+            <h1 className="lb-title">
+              Bugun nima
+              <em>o‘ynaymiz?</em>
+            </h1>
+            <p className="lb-lede">
+              Uchta tayyor stol: sherik bilan shaxmat, 5–10 kishilik mafia kechasi va bir
+              bosishda ochiladigan {ARCADE_LIMIT} ta arcade o‘yin. Yuklab olish yo‘q — ochib,
+              o‘ynaysiz.
+            </p>
+            <div className="lb-actions">
+              <Link href="/play/mafia" className="lb-btn lb-btn--primary">
+                Mafia stol ochish
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    d="M3 8h9M8.5 3.5 13 8l-4.5 4.5"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </Link>
+              <CopyLinkButton className="lb-btn lb-btn--ghost" />
             </div>
+            <ul className="lb-facts">
+              <li>Hisob shart emas</li>
+              <li>Telefonda silliq</li>
+              <li>UZ · RU · EN</li>
+            </ul>
+          </div>
 
-            <div className="relative mx-auto w-full max-w-[520px]">
-              <HeroStage label="3D stol: shaxmat donalari, o‘yin kublari va kartalar" />
-              <div className="stage-chip stage-chip--top">
-                <span className="stage-chip__dot" aria-hidden="true" />
-                Jonli 3D sahna
-              </div>
-              <div className="stage-chip stage-chip--bottom">
-                <strong>{PARTNER_GAMES.length}</strong> sherik bilan ·{" "}
-                <strong>{ARCADE_LIMIT}</strong> arcade
-              </div>
-            </div>
+          <div className="lb-stage">
+            <HeroStage label="3D stol: shaxmat donalari, o‘yin kublari va kartalar" />
+            <span className="lb-chip lb-chip--top">
+              <span aria-hidden="true">●</span> Jonli 3D sahna
+            </span>
+            <span className="lb-chip lb-chip--bottom">
+              <strong>2</strong> sherik · <strong>{ARCADE_LIMIT}</strong> arcade
+            </span>
           </div>
         </section>
 
-        <section id="javon" className="mx-auto max-w-6xl px-4 py-14 sm:px-8 lg:py-20">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="shelf-eyebrow">Sherik bilan</p>
-              <h2 className="section-title mt-3">Ikki kishi — bitta stol</h2>
-              <p className="mt-2 max-w-[52ch] text-sm text-[var(--sh-muted)]">
-                Xona kodi bilan kirish kifoya. Shaxmatda navbat, mafiada davra.
-              </p>
-            </div>
-            <span className="section-count">{PARTNER_GAMES.length} ta</span>
+        <section className="lb-section" id="javon">
+          <div className="lb-section__head">
+            <h2 className="lb-section__title">O‘yinlar</h2>
+            <span className="lb-section__count">{games.length} ta stol</span>
           </div>
-          <div className="mt-7 grid gap-5 md:grid-cols-2">
-            {PARTNER_GAMES.map((game, index) => (
-              <GameTile key={game.id} game={game} index={index} />
+          <div className="lb-grid">
+            {games.map((game) => (
+              <GameCard key={game.id} game={game} wide={game.id === "mafia"} />
             ))}
           </div>
-        </section>
 
-        <section className="section-quick border-y border-[var(--sh-line)]">
-          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-8 lg:py-20">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="shelf-eyebrow">Arcade</p>
-                <h2 className="section-title mt-3">Kuting, yuklamang — shunchaki o‘ynang</h2>
-                <p className="mt-2 max-w-[56ch] text-sm text-[var(--sh-muted)]">
-                  Litsenziyalangan GameMonetize katalogidan eng ko‘p o‘ynalgan{" "}
-                  {ARCADE_LIMIT} ta o‘yin. Telefonda ham, kompyuterda ham ishlaydi.
-                </p>
-              </div>
-              <span className="section-count">{ARCADE_LIMIT} ta</span>
+          <dl className="lb-stats">
+            <div className="lb-stat">
+              <b>3</b>
+              <span>tayyor stol</span>
             </div>
-            <ArcadeBanner />
-          </div>
-        </section>
-
-        <section className="mx-auto max-w-6xl px-4 py-12 sm:px-8 lg:py-16">
-          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {[
-              { value: String(PARTNER_GAMES.length), label: "sherik bilan" },
-              { value: String(ARCADE_LIMIT), label: "arcade o‘yin" },
-              { value: "2", label: "xona rejimi" },
-              { value: "0", label: "yuklab olish" },
-            ].map((stat) => (
-              <div key={stat.label} className="stat-card">
-                <dt>{stat.label}</dt>
-                <dd>{stat.value}</dd>
-              </div>
-            ))}
+            <div className="lb-stat">
+              <b>{ARCADE_LIMIT}</b>
+              <span>arcade o‘yin</span>
+            </div>
+            <div className="lb-stat">
+              <b>0</b>
+              <span>yuklab olish</span>
+            </div>
+            <div className="lb-stat">
+              <b>3</b>
+              <span>til: UZ · RU · EN</span>
+            </div>
           </dl>
         </section>
+
+        <footer className="lb-footer">
+          <span>Noir Arena · Telegram Mini App</span>
+          <div className="lb-footer__links">
+            <Link href="/play/mafia">Mafia</Link>
+            <Link href="/play/chess">Shaxmat</Link>
+            <Link href="/play/arcade">Arcade</Link>
+            <Link href="/mafia">Mafia haqida</Link>
+          </div>
+        </footer>
       </main>
 
-      <footer className="border-t border-[var(--sh-line)]">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-[13px] text-[var(--sh-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <span>Noir Arena · Telegram Mini App · O‘zbek tilida</span>
-          <div className="flex flex-wrap gap-4">
-            <Link href="/" className="hover:text-[var(--sh-text)]">
-              Bosh sahifa
-            </Link>
-            <Link href="/play/mafia" className="hover:text-[var(--sh-text)]">
-              Mafia
-            </Link>
-            <Link href="/play/chess" className="hover:text-[var(--sh-text)]">
-              Shaxmat
-            </Link>
-            <Link href="/play/arcade" className="hover:text-[var(--sh-text)]">
-              Arcade
-            </Link>
-          </div>
-        </div>
-      </footer>
+      <nav className="lb-tabs" aria-label="Bo‘limlar">
+        {TABS.map((tab, index) => (
+          <Link
+            key={tab.key}
+            href={tab.href}
+            className="lb-tab"
+            aria-current={index === 0 ? "page" : undefined}
+          >
+            <TabIcon name={tab.key} />
+            {tab.label}
+          </Link>
+        ))}
+      </nav>
     </div>
   );
 }

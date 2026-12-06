@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/playfair-display";
 import "./globals.css";
+import "./lobby.css";
 import { TelegramBootstrap } from "@/components/telegram-bootstrap";
 
 const appUrl = process.env.APP_URL ?? "http://localhost:3000";

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export function CopyLinkButton() {
+export function CopyLinkButton({ className = "shelf-btn shelf-btn-ghost" }: { className?: string }) {
   const [copied, setCopied] = useState(false);
   const timer = useRef<number | null>(null);
 
@@ -29,7 +29,7 @@ export function CopyLinkButton() {
   };
 
   return (
-    <button type="button" onClick={copy} className="shelf-btn shelf-btn-ghost">
+    <button type="button" onClick={copy} className={className}>
       {copied ? "Havola nusxalandi" : "Do‘stni taklif qilish"}
     </button>
   );

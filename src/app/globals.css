@@ -471,24 +471,24 @@ p {
 }
 /* ---- Game Shelf (light storefront surface) ---- */
 .shelf {
-  --sh-bg: #f6f2ea;
-  --sh-surface: #fffdf8;
-  --sh-text: #191322;
-  --sh-muted: #57505f;
-  --sh-line: #e6ddcd;
-  --sh-accent: #4f2fe0;
-  --sh-accent-deep: #3d20bd;
-  --sh-accent-soft: #ece7ff;
+  --sh-bg: #0b0b12;
+  --sh-surface: #16131f;
+  --sh-text: #f6f1e8;
+  --sh-muted: #a9a1b8;
+  --sh-line: rgba(245, 240, 232, 0.12);
+  --sh-accent: #ff4d6d;
+  --sh-accent-deep: #e8305a;
+  --sh-accent-soft: rgba(255, 77, 109, 0.14);
   --sh-radius: 22px;
   --sh-shadow-1:
-    0 1px 2px rgba(26, 21, 51, 0.06), 0 12px 26px -20px rgba(26, 21, 51, 0.4),
-    0 30px 50px -46px rgba(26, 21, 51, 0.5);
+    0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 26px -20px rgba(0, 0, 0, 0.7),
+    0 30px 50px -46px rgba(0, 0, 0, 0.8);
   --sh-shadow-2:
-    0 2px 4px rgba(26, 21, 51, 0.07), 0 24px 48px -26px rgba(26, 21, 51, 0.42),
-    0 36px 70px -40px color-mix(in srgb, var(--tile-accent, #4f2fe0) 55%, transparent);
+    0 2px 4px rgba(0, 0, 0, 0.45), 0 24px 48px -26px rgba(0, 0, 0, 0.7),
+    0 36px 70px -40px color-mix(in srgb, var(--tile-accent, #ff4d6d) 45%, transparent);
   background: var(--sh-bg);
   color: var(--sh-text);
-  color-scheme: light;
+  color-scheme: dark;
   position: relative;
   z-index: 1;
   min-height: 100svh;
@@ -530,7 +530,7 @@ p {
   border-radius: 999px;
   border: 1px solid transparent;
   background: var(--sh-accent);
-  color: #fff;
+  color: #1a0410;
   font-size: 0.9375rem;
   font-weight: 600;
   cursor: pointer;
@@ -538,7 +538,7 @@ p {
     background-color 180ms var(--ease-out),
     transform 180ms var(--ease-out),
     box-shadow 180ms var(--ease-out);
-  box-shadow: 0 14px 30px -18px rgba(91, 61, 245, 0.9);
+  box-shadow: 0 14px 30px -18px rgba(255, 77, 109, 0.9);
 }
 
 .shelf-btn:hover {
@@ -564,7 +564,7 @@ p {
 
 .shelf-btn-ghost:hover {
   background: var(--sh-accent-soft);
-  border-color: #cfc4f7;
+  border-color: rgba(255, 77, 109, 0.45);
 }
 
 .shelf-input {
@@ -583,13 +583,13 @@ p {
 }
 
 .shelf-input::placeholder {
-  color: #8b85a3;
+  color: #9c94ab;
 }
 
 .shelf-input:focus {
   outline: none;
   border-color: var(--sh-accent);
-  box-shadow: 0 0 0 3px rgba(91, 61, 245, 0.16);
+  box-shadow: 0 0 0 3px rgba(255, 77, 109, 0.22);
 }
 
 .shelf-tile {
@@ -1440,7 +1440,7 @@ p {
 .arcade-chip--active {
   background: var(--sh-text);
   border-color: var(--sh-text);
-  color: #fffdf8;
+  color: #0b0b12;
 }
 
 .arcade-notice {
