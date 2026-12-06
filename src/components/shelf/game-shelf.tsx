@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { CopyLinkButton } from "@/components/shelf/copy-link";
 import { GameArt } from "@/components/shelf/game-art";
@@ -51,14 +52,12 @@ function GameTile({ game, index }: { game: GameMeta; index: number }) {
 
 function Wordmark() {
   return (
-    <Link href="/" className="flex items-center gap-2.5" aria-label="Mafia Noir — bosh sahifa">
-      <span className="wordmark-mark flex h-9 w-9 items-center justify-center rounded-full text-[15px] font-semibold text-white">
-        M
-      </span>
+    <Link href="/" className="flex items-center gap-2.5" aria-label="Noir Arena — bosh sahifa">
+      <Image src="/logo.svg" alt="" width={36} height={36} className="h-9 w-9 shrink-0" priority />
       <span className="flex flex-col leading-none">
-        <span className="text-[13px] font-semibold tracking-[0.16em]">MAFIA NOIR</span>
+        <span className="text-[13px] font-semibold tracking-[0.16em]">NOIR ARENA</span>
         <span className="mt-1 hidden text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--sh-muted)] sm:block">
-          O‘yinlar javoni
+          Mafia · Shaxmat · Arcade
         </span>
       </span>
     </Link>
@@ -237,7 +236,7 @@ export function GameShelf() {
 
       <footer className="border-t border-[var(--sh-line)]">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-[13px] text-[var(--sh-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <span>Mafia Noir · Telegram Mini App · O‘zbek tilida</span>
+          <span>Noir Arena · Telegram Mini App · O‘zbek tilida</span>
           <div className="flex flex-wrap gap-4">
             <Link href="/" className="hover:text-[var(--sh-text)]">
               Bosh sahifa
