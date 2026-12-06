@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  arcadeText,
   chessText,
   gamesText,
   helpText,
   inviteLink,
   inviteText,
+  mafiaText,
   miniAppUrl,
   parseCommand,
   resolveLocale,
@@ -135,6 +137,26 @@ describe("texts", () => {
     const text = roomsText("ru", []);
     expect(text).not.toContain("•");
     expect(text).toContain("0");
+  });
+
+  it("brand line names Noir Arena and the three games in each locale", () => {
+    for (const locale of ["uz", "ru", "en"] as const) {
+      expect(welcomeText(locale)).toContain("Noir Arena");
+      expect(gamesText(locale)).toContain("Noir Arena");
+      expect(mafiaText(locale)).toContain("Mafia Noir");
+      expect(arcadeText(locale)).toContain("Arcade");
+    }
+  });
+
+  it("routes /mafia and /arcade to their own commands and buttons", () => {
+    expect(parseCommand("/mafia")?.name).toBe("mafia");
+    expect(parseCommand("/mafiya")?.name).toBe("mafia");
+    expect(parseCommand("/arcade")?.name).toBe("arcade");
+    expect(parseCommand("/arkada")?.name).toBe("arcade");
+    for (const locale of ["uz", "ru", "en"] as const) {
+      expect(helpText(locale)).toContain("/mafia");
+      expect(helpText(locale)).toContain("/arcade");
+    }
   });
 
   it("game shelf text names chess, mafia and the arcade in each locale", () => {

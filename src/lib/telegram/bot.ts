@@ -39,22 +39,36 @@ export function keyboard(rows: InlineButton[][]): InlineKeyboard {
   return { inline_keyboard: rows.filter((row) => row.length > 0) };
 }
 
+export interface StartKeyboardLabels {
+  primary: string;
+  mafia: string;
+  chess: string;
+  arcade: string;
+  shelf: string;
+}
+
 export function startKeyboard(input: {
   appUrl: string;
   webApp: boolean;
   roomCode?: string | null;
-  buttonText?: string;
-  shelfText?: string;
+  labels: StartKeyboardLabels;
 }): InlineKeyboard {
-  const target = miniAppUrl(input.appUrl, input.roomCode);
-  const button = input.webApp
-    ? webAppButton(input.buttonText ?? "Xonaga kirish", target)
-    : urlButton(input.buttonText ?? "Xonaga kirish", target);
-  const rows: InlineButton[][] = [[button]];
-  if (input.shelfText) {
-    rows.push([urlButton(input.shelfText, `${input.appUrl.replace(/\/$/, "")}/play`)]);
+  const root = input.appUrl.replace(/\/$/, "");
+  const go = (label: string, target: string): InlineButton =>
+    input.webApp ? webAppButton(label, target) : urlButton(label, target);
+
+  if (input.roomCode) {
+    return keyboard([
+      [go(input.labels.primary, miniAppUrl(root, input.roomCode))],
+      [go(input.labels.shelf, `${root}/play`)],
+    ]);
   }
-  return keyboard(rows);
+
+  return keyboard([
+    [go(input.labels.primary, `${root}/play`)],
+    [go(input.labels.mafia, `${root}/play/mafia`), go(input.labels.chess, `${root}/play/chess`)],
+    [go(input.labels.arcade, `${root}/play/arcade`)],
+  ]);
 }
 
 export async function sendTelegramMessage(

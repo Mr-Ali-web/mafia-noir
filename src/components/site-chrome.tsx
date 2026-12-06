@@ -1,19 +1,17 @@
+import Image from "next/image";
 import Link from "next/link";
 
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <Link href="/" className="flex items-center gap-3" aria-label="Mafia Noir — bosh sahifa">
-      <span className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[rgba(255,77,109,0.45)] bg-[rgba(255,77,109,0.08)]">
-        <span className="font-display text-lg leading-none text-ivory">M</span>
-        <span className="absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full bg-rose" />
-      </span>
+    <Link href="/" className="flex items-center gap-3" aria-label="Noir Arena — bosh sahifa">
+      <Image src="/logo.svg" alt="" width={36} height={36} className="h-9 w-9 shrink-0" priority />
       <span className="flex flex-col leading-none">
         <span className="whitespace-nowrap font-display text-[15px] tracking-[0.18em] text-ivory">
-          MAFIA NOIR
+          NOIR ARENA
         </span>
         {!compact ? (
           <span className="mt-1 text-[9px] font-semibold uppercase tracking-[0.28em] text-muted-dim">
-            3D · Telegram
+            Mafia · Shaxmat · Arcade
           </span>
         ) : null}
       </span>
@@ -68,7 +66,7 @@ export function SiteFooter() {
           <Link className="hover:text-ivory" href="/play">
             Qabulxona
           </Link>
-          <span className="text-muted-dim">© {new Date().getFullYear()} Mafia Noir</span>
+          <span className="text-muted-dim">© {new Date().getFullYear()} Noir Arena</span>
         </div>
       </div>
     </footer>

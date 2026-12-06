@@ -9,22 +9,22 @@ const appUrl = process.env.APP_URL ?? "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
   title: {
-    default: "Mafia Noir — 3D mafia Telegram Mini App",
-    template: "%s · Mafia Noir",
+    default: "Noir Arena — Mafia, shaxmat va arcade",
+    template: "%s · Noir Arena",
   },
   description:
-    "Do‘stlaring bilan 3D mafiya kechasini o‘yna: personaj tanla, xona och, kechada omon chiq. Rollar, jonli ovoz berish va matnli kelishuv bir joyda.",
-  applicationName: "Mafia Noir",
-  keywords: ["mafia", "3D", "Telegram Mini App", "o‘yin", "uzbek", "mafiya"],
+    "Do‘stlaring bilan bir sahnada o‘yna: Mafia Noir, sherik bilan shaxmat va 20+ arcade o‘yini. Xona och, kodni ulash, o‘yna.",
+  applicationName: "Noir Arena",
+  keywords: ["mafia", "shaxmat", "chess", "arcade", "3D", "Telegram Mini App", "o‘yin", "uzbek"],
   openGraph: {
-    title: "Mafia Noir — 3D mafia kechasi",
+    title: "Noir Arena — uch o‘yin, bir sahna",
     description:
-      "5–10 o‘yinchi, yashirin rollar va 3D sahna. Xona ochib, do‘stlaringni bir stolga yig‘.",
+      "Mafia Noir, sherik bilan shaxmat va 20+ arcade o‘yini. Xona ochib, do‘stlaringni bir stolga yig‘.",
     type: "website",
     locale: "uz_UZ",
-    siteName: "Mafia Noir",
+    siteName: "Noir Arena",
   },
-  twitter: { card: "summary_large_image", title: "Mafia Noir", description: "3D mafiya kechasi" },
+  twitter: { card: "summary_large_image", title: "Noir Arena", description: "Mafia, shaxmat va arcade" },
   icons: {
     icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
     apple: [{ url: "/icon.svg" }],

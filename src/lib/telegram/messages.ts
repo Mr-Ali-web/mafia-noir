@@ -31,6 +31,10 @@ const ALIASES: Record<string, string> = {
   games: "games",
   oyinlar: "games",
   javon: "games",
+  mafia: "mafia",
+  mafiya: "mafia",
+  arcade: "arcade",
+  arkada: "arcade",
   chess: "chess",
   shaxmat: "chess",
   shahmat: "chess",
@@ -71,36 +75,42 @@ const COPY = {
   uz: {
     button: "Xonaga kirish",
     groupButton: "Mini appni ochish",
-    welcomeTitle: "🌒 <b>Mafia Noir</b>\n<i>Har bir kecha — yangi hikoya.</i>",
+    startButton: "Javonni ochish",
+    welcomeTitle: "🌒 <b>Noir Arena</b>\n<i>Uch o‘yin. Bir sahna.</i>",
     welcomeBody:
-      "Bu 3D mafiya sahnasi: xona och, personajni tanla, do‘stlaringni taklif qil.\n\n• 5–10 o‘yinchi, rollar avtomatik taqsimlanadi\n• Kecha harakatlari va kunduzgi ovoz berish real vaqtda\n• Komissar, doktor, don va fuqarolar bir stolda\n\n🎲 Yana: /games — shaxmat va 20 ta arcade o‘yin.",
+      "<b>Noir Arena</b> — do‘stlaring bilan o‘ynaydigan 3D sahna.\n\n🎭 <b>Mafia Noir</b> — 5–10 kishi, yashirin rollar, kecha va kunduz\n♟ <b>Shaxmat</b> — sheriging bilan, kod bilan\n🕹 <b>Arcade</b> — 20+ onlayn o‘yin, bir bosishda\n\nJavondan o‘yinni tanla yoki pastdagi tugma bilan stol och.",
     greeting: (name: string) => (name ? `Salom, ${escapeHtml(name)}.` : "Salom."),
     invited: (code: string) => `Seni <b>${escapeHtml(code)}</b> xonasiga taklif qilishdi. Tugmani bos.`,
     help: [
       "<b>Buyruqlar</b>",
-      "/start — mini appni ochish",
-      "/games — o‘yinlar javoni (22 ta)",
+      "/start — Noir Arena va o‘yinlar javoni",
+      "/games — javon: Mafia, Shaxmat, Arcade",
+      "/mafia — Mafia Noir stoli",
       "/shaxmat — sherik bilan shaxmat",
-      "/play — xona ochish yoki kod bilan kirish",
+      "/arcade — onlayn arcade o‘yinlari",
+      "/play — Mafia xonasi ochish yoki kod bilan kirish",
       "/rooms — ochiq xonalar ro‘yxati",
       "/invite KOD — do‘stni taklif qilish havolasi",
       "/help — yordam",
-      "",
-      "O‘yin ichida: <i>Javon</i> — o‘yin tanlash, <i>Mafia</i> — xona ochish.",
     ].join("\n"),
-    gamesTitle: "🎲 <b>O‘yinlar javoni</b> — 22 ta",
+    gamesTitle: "🎲 <b>Noir Arena javoni</b> — 3 o‘yin",
     gamesBody: [
-      "🎭 <b>Mafia Noir</b> — 5–10 kishi, rollar bilan",
-      "♟ <b>Shaxmat</b> — sherik bilan, 2 kishi",
-      "🕹 <b>Arcade</b> — 20 ta litsenziyalangan onlayn o‘yin",
+      "🎭 <b>Mafia Noir</b> — 5–10 kishi, rollar avtomatik taqsimlanadi",
+      "♟ <b>Shaxmat</b> — kod bilan, sheriging bilan ikki kishi",
+      "🕹 <b>Arcade</b> — 20+ onlayn o‘yin: jangovar, mantiqiy, poyga, sport va .io",
       "",
-      "Arcade to‘plami: jangovar, mantiqiy, poyga, sport va .io o‘yinlar — bir bosishda.",
-      "Shaxmat uchun stol oching, kodni do‘stingizga yuboring.",
+      "Mafia va shaxmat uchun stol ochib, kodni do‘stingizga yuboring.",
     ].join("\n"),
     gamesButton: "Javonni ochish",
+    mafiaButton: "Mafia stoli",
     chessButton: "Shaxmat stoli",
+    arcadeButton: "Arcade o‘yinlari",
+    mafiaText:
+      "🎭 <b>Mafia Noir</b>\nXona oching yoki kod bilan qo‘shiling: 5–10 o‘yinchi, komissar, doktor, don va fuqarolar. Kecha harakatlari va kunduzgi ovoz berish 3D stolda.",
     chessText:
       "♟ <b>Shaxmat</b>\nStol oching yoki do‘stingiz yuborgan kod bilan qo‘shiling. Oq tomon — stol egasida, qora — mehmonda.",
+    arcadeText:
+      "🕹 <b>Arcade</b>\n20+ litsenziyalangan onlayn o‘yin: jangovar, mantiqiy, poyga, sport va .io. Javondan tanlang — o‘yin shu sahifada ochiladi.",
     roomsTitle: (count: number) => `🟢 <b>Ochiq xonalar</b> — ${count}`,
     roomsEmpty: "Hozircha ochiq xona yo‘q. Birinchisini sen och.",
     roomsHint: "Kod bilan kirish uchun /play dan foydalan.",
@@ -116,34 +126,42 @@ const COPY = {
   ru: {
     button: "Войти в комнату",
     groupButton: "Открыть mini app",
-    welcomeTitle: "🌒 <b>Mafia Noir</b>\n<i>Каждая ночь — новая история.</i>",
+    startButton: "Открыть полку",
+    welcomeTitle: "🌒 <b>Noir Arena</b>\n<i>Три игры. Одна сцена.</i>",
     welcomeBody:
-      "Это 3D-сцена мафии: создай комнату, выбери персонажа, позови друзей.\n\n• 5–10 игроков, роли раздаются автоматически\n• Ночные действия и дневное голосование в реальном времени\n• Комиссар, доктор, дон и мирные за одним столом\n\n🎲 Ещё: /games — шахматы и 20 arcade-игр.",
+      "<b>Noir Arena</b> — 3D-сцена, где играешь с друзьями.\n\n🎭 <b>Mafia Noir</b> — 5–10 игроков, скрытые роли, ночь и день\n♟ <b>Шахматы</b> — вдвоём с другом, по коду\n🕹 <b>Arcade</b> — 20+ онлайн-игр в один клик\n\nВыбери игру на полке или открой стол кнопкой ниже.",
     greeting: (name: string) => (name ? `Привет, ${escapeHtml(name)}.` : "Привет."),
     invited: (code: string) => `Тебя пригласили в комнату <b>${escapeHtml(code)}</b>. Нажми кнопку.`,
     help: [
       "<b>Команды</b>",
-      "/start — открыть mini app",
-      "/games — полка игр (22)",
+      "/start — Noir Arena и полка игр",
+      "/games — полка: Mafia, шахматы, Arcade",
+      "/mafia — стол Mafia Noir",
       "/shaxmat — шахматы с другом",
-      "/play — создать комнату или войти по коду",
+      "/arcade — онлайн-аркада",
+      "/play — создать комнату мафии или войти по коду",
       "/rooms — список открытых комнат",
       "/invite КОД — ссылка-приглашение для друга",
       "/help — помощь",
     ].join("\n"),
-    gamesTitle: "🎲 <b>Полка игр</b> — 22",
+    gamesTitle: "🎲 <b>Полка Noir Arena</b> — 3 игры",
     gamesBody: [
-      "🎭 <b>Mafia Noir</b> — 5–10 игроков",
+      "🎭 <b>Mafia Noir</b> — 5–10 игроков, роли раздаются автоматически",
       "♟ <b>Шахматы</b> — вдвоём, по коду",
-      "🕹 <b>Arcade</b> — 20 лицензионных онлайн-игр",
+      "🕹 <b>Arcade</b> — 20+ онлайн-игр: экшн, логика, гонки, спорт и .io",
       "",
-      "Arcade: экшн, логика, гонки, спорт и .io — в один клик.",
-      "Для шахмат создай стол и отправь код другу.",
+      "Для мафии и шахмат создай стол и отправь код другу.",
     ].join("\n"),
     gamesButton: "Открыть полку",
+    mafiaButton: "Стол мафии",
     chessButton: "Шахматный стол",
+    arcadeButton: "Игры Arcade",
+    mafiaText:
+      "🎭 <b>Mafia Noir</b>\nСоздай комнату или войди по коду: 5–10 игроков, комиссар, доктор, дон и мирные. Ночные действия и дневное голосование на 3D-столе.",
     chessText:
       "♟ <b>Шахматы</b>\nСоздай стол или войди по коду друга. Белые — у хозяина стола, чёрные — у гостя.",
+    arcadeText:
+      "🕹 <b>Arcade</b>\n20+ лицензионных онлайн-игр: экшн, логика, гонки, спорт и .io. Выбери на полке — игра откроется на этой странице.",
     roomsTitle: (count: number) => `🟢 <b>Открытые комнаты</b> — ${count}`,
     roomsEmpty: "Открытых комнат нет. Открой первую.",
     roomsHint: "Чтобы войти по коду, используй /play.",
@@ -159,34 +177,42 @@ const COPY = {
   en: {
     button: "Enter the room",
     groupButton: "Open mini app",
-    welcomeTitle: "🌒 <b>Mafia Noir</b>\n<i>Every night is a new story.</i>",
+    startButton: "Open the shelf",
+    welcomeTitle: "🌒 <b>Noir Arena</b>\n<i>Three games. One stage.</i>",
     welcomeBody:
-      "A 3D mafia stage: open a room, pick a character, invite your friends.\n\n• 5–10 players, roles dealt automatically\n• Night actions and daytime voting in real time\n• Commissioner, doctor, don and citizens at one table\n\n🎲 Also: /games — chess and 20 arcade games.",
+      "<b>Noir Arena</b> — a 3D stage you play with friends.\n\n🎭 <b>Mafia Noir</b> — 5–10 players, hidden roles, night and day\n♟ <b>Chess</b> — two players with a friend, by code\n🕹 <b>Arcade</b> — 20+ online games in one tap\n\nPick a game from the shelf or open a table with the button below.",
     greeting: (name: string) => (name ? `Hi, ${escapeHtml(name)}.` : "Hi."),
     invited: (code: string) => `You were invited to room <b>${escapeHtml(code)}</b>. Tap the button.`,
     help: [
       "<b>Commands</b>",
-      "/start — open the mini app",
-      "/games — game shelf (22)",
+      "/start — Noir Arena and the game shelf",
+      "/games — shelf: mafia, chess, arcade",
+      "/mafia — a Mafia Noir table",
       "/shaxmat — chess with a friend",
-      "/play — create a room or join by code",
+      "/arcade — online arcade games",
+      "/play — open a mafia room or join by code",
       "/rooms — list open rooms",
       "/invite CODE — invite link for a friend",
       "/help — help",
     ].join("\n"),
-    gamesTitle: "🎲 <b>Game shelf</b> — 22",
+    gamesTitle: "🎲 <b>Noir Arena shelf</b> — 3 games",
     gamesBody: [
-      "🎭 <b>Mafia Noir</b> — 5–10 players",
+      "🎭 <b>Mafia Noir</b> — 5–10 players, roles dealt automatically",
       "♟ <b>Chess</b> — two players, by code",
-      "🕹 <b>Arcade</b> — 20 licensed online games",
+      "🕹 <b>Arcade</b> — 20+ online games: action, puzzles, racing, sports and .io",
       "",
-      "Arcade: action, puzzles, racing, sports and .io — one tap to play.",
-      "For chess, open a table and send the code to your friend.",
+      "For mafia and chess, open a table and send the code to your friend.",
     ].join("\n"),
     gamesButton: "Open the shelf",
+    mafiaButton: "Mafia table",
     chessButton: "Chess table",
+    arcadeButton: "Arcade games",
+    mafiaText:
+      "🎭 <b>Mafia Noir</b>\nOpen a room or join by code: 5–10 players, commissioner, doctor, don and citizens. Night actions and daytime voting on a 3D table.",
     chessText:
       "♟ <b>Chess</b>\nOpen a table or join with a friend’s code. White is the host, black is the guest.",
+    arcadeText:
+      "🕹 <b>Arcade</b>\n20+ licensed online games: action, puzzles, racing, sports and .io. Pick one on the shelf — it opens right on this page.",
     roomsTitle: (count: number) => `🟢 <b>Open rooms</b> — ${count}`,
     roomsEmpty: "No open rooms yet. Open the first one.",
     roomsHint: "To join by code, use /play.",
@@ -238,8 +264,16 @@ export function gamesText(locale: BotLocale): string {
   return `${text.gamesTitle}\n\n${text.gamesBody}`;
 }
 
+export function mafiaText(locale: BotLocale): string {
+  return COPY[locale].mafiaText;
+}
+
 export function chessText(locale: BotLocale): string {
   return COPY[locale].chessText;
+}
+
+export function arcadeText(locale: BotLocale): string {
+  return COPY[locale].arcadeText;
 }
 
 export function roomText(locale: BotLocale, code: string): string {

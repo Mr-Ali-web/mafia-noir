@@ -12,6 +12,7 @@ import {
   type InlineButton,
 } from "@/lib/telegram/bot";
 import {
+  arcadeText,
   chessText,
   copy,
   gamesText,
@@ -19,6 +20,7 @@ import {
   inviteLink,
   inviteNeedText,
   inviteText,
+  mafiaText,
   miniAppUrl,
   parseCommand,
   resolveLocale,
@@ -119,6 +121,30 @@ export async function POST(request: NextRequest) {
       return json({ ok: true, command: parsed.name, locale, delivered });
     }
 
+    if (parsed.name === "mafia") {
+      const delivered = await sendTelegramMessage({
+        chatId: message.chat.id,
+        text: mafiaText(locale),
+        markup: keyboard([
+          [button(text.mafiaButton, `${base}/play/mafia`)],
+          [button(text.gamesButton, `${base}/play`)],
+        ]),
+      });
+      return json({ ok: true, command: parsed.name, locale, delivered });
+    }
+
+    if (parsed.name === "arcade") {
+      const delivered = await sendTelegramMessage({
+        chatId: message.chat.id,
+        text: arcadeText(locale),
+        markup: keyboard([
+          [button(text.arcadeButton, `${base}/play/arcade`)],
+          [button(text.gamesButton, `${base}/play`)],
+        ]),
+      });
+      return json({ ok: true, command: parsed.name, locale, delivered });
+    }
+
     if (parsed.name === "rooms") {
       const open = listRooms(Date.now())
         .filter((room) => room.phase === "lobby")
@@ -180,8 +206,13 @@ export async function POST(request: NextRequest) {
         appUrl: base,
         webApp: useWebApp,
         roomCode,
-        buttonText: isPrivate ? text.button : text.groupButton,
-        shelfText: text.gamesButton,
+        labels: {
+          primary: roomCode ? text.button : isPrivate ? text.startButton : text.groupButton,
+          mafia: text.mafiaButton,
+          chess: text.chessButton,
+          arcade: text.arcadeButton,
+          shelf: text.gamesButton,
+        },
       }),
     });
     return json({ ok: true, command: parsed.name, locale, code: roomCode, delivered });
