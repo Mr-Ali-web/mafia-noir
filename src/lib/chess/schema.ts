@@ -9,6 +9,7 @@ const nameSchema = z
 export const chessCreateSchema = z.object({
   name: nameSchema,
   initData: z.string().max(4096).optional(),
+  botLevel: z.enum(["boshlangich", "havaskor", "ustoz", "grandmagistr"]).optional(),
 });
 
 export const chessJoinSchema = z.object({
@@ -26,4 +27,8 @@ export const chessActionSchema = z.discriminatedUnion("type", [
   }),
   z.object({ type: z.literal("resign") }),
   z.object({ type: z.literal("rematch") }),
+  z.object({
+    type: z.literal("bot"),
+    level: z.enum(["boshlangich", "havaskor", "ustoz", "grandmagistr"]),
+  }),
 ]);

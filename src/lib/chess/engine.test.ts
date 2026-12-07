@@ -10,6 +10,7 @@ import {
   START_FEN,
   toFen,
 } from "@/lib/chess/engine";
+import { BOT_LEVELS, chooseBotMove } from "@/lib/chess/ai";
 
 function perft(fen: string, depth: number): number {
   const state = parseFen(fen);
@@ -108,5 +109,66 @@ describe("chess engine", () => {
     const move = parseUci(state, "e4d5");
     expect(move).not.toBeNull();
     expect(describeMove(state, move!)).toBe("exd5");
+  });
+});
+
+describe("bot opponent", () => {
+  const seedRandom = (seed: number) => () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = seed;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+
+  it("always answers with a legal move", () => {
+    for (const level of BOT_LEVELS) {
+      const state = parseFen(START_FEN);
+      const move = chooseBotMove(state, level.id, {
+        random: seedRandom(7),
+        depth: 1,
+        timeMs: 2000,
+      });
+      expect(move).not.toBeNull();
+      expect(
+        legalMoves(state).some(
+          (legal) =>
+            legal.from === move!.from &&
+            legal.to === move!.to &&
+            (legal.promotion ?? undefined) === (move!.promotion ?? undefined),
+        ),
+      ).toBe(true);
+    }
+  });
+
+  it("takes a free queen instead of shuffling", () => {
+    const state = parseFen("4k3/8/8/3q4/4P3/8/8/4K3 w - - 0 1");
+    const move = chooseBotMove(state, "ustoz", { random: seedRandom(3) });
+    expect(move).toEqual(expect.objectContaining({ from: squareIndex("e4"), to: squareIndex("d5") }));
+  });
+
+  it("finds mate in one at the top level", () => {
+    const state = parseFen("6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1");
+    const move = chooseBotMove(state, "grandmagistr", {
+      random: seedRandom(11),
+      depth: 2,
+      timeMs: 5000,
+    });
+    expect(move).not.toBeNull();
+    const next = applyMove(state, move!);
+    expect(chessStatus(next).reason).toBe("checkmate");
+  });
+
+  it("returns the same move for the same seed", () => {
+    const state = parseFen("r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3");
+    const first = chooseBotMove(state, "havaskor", { random: seedRandom(9) });
+    const second = chooseBotMove(state, "havaskor", { random: seedRandom(9) });
+    expect(first).toEqual(second);
+  });
+
+  it("has no move when the side to move is checkmated", () => {
+    const state = parseFen("7k/5Q2/6K1/8/8/8/8/8 b - - 0 1");
+    expect(legalMoves(state)).toHaveLength(0);
+    expect(chooseBotMove(state, "ustoz")).toBeNull();
   });
 });

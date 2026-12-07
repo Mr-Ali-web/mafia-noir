@@ -1,6 +1,5 @@
 "use client";
 
-import { useId } from "react";
 import { getCharacter, type CharacterId } from "@/lib/game/characters";
 
 export function CharacterPortrait({
@@ -17,9 +16,9 @@ export function CharacterPortrait({
   alt?: string;
 }) {
   const meta = getCharacter(character);
-  const id = useId().replace(/:/g, "");
-  const bg = `bg-${id}`;
-  const glow = `glow-${id}`;
+  const tone = muted ? "m" : "f";
+  const bg = `portrait-bg-${meta.id}-${tone}`;
+  const glow = `portrait-glow-${meta.id}-${tone}`;
   return (
     <svg
       width={size}

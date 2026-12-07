@@ -1,4 +1,4 @@
-import type { CharacterId } from "@/lib/game/characters";
+import type { CharacterChoice, CharacterId } from "@/lib/game/characters";
 import type { RoomSettings, RoomView } from "@/lib/game/types";
 
 export interface Credentials {
@@ -71,7 +71,7 @@ export function clearSession(code: string): void {
 
 export interface Profile {
   name: string;
-  character: CharacterId;
+  character: CharacterChoice;
 }
 
 export function loadProfile(): Profile | null {
@@ -118,7 +118,7 @@ async function request<T>(url: string, init: RequestInit = {}): Promise<T> {
 
 export function createRoom(input: {
   name: string;
-  character: CharacterId;
+  character: CharacterChoice;
   settings?: Partial<RoomSettings>;
   initData?: string;
 }): Promise<{ state: RoomView; credentials: Credentials }> {
@@ -127,7 +127,7 @@ export function createRoom(input: {
 
 export function joinRoom(
   code: string,
-  input: { name: string; character: CharacterId; initData?: string },
+  input: { name: string; character: CharacterChoice; initData?: string },
 ): Promise<{ state: RoomView; credentials: Credentials; reconnected: boolean }> {
   return request(`/api/rooms/${encodeURIComponent(code)}/join`, {
     method: "POST",

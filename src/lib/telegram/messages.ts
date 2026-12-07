@@ -106,9 +106,9 @@ const COPY = {
     chessButton: "Shaxmat stoli",
     arcadeButton: "Arcade o‘yinlari",
     mafiaText:
-      "🎭 <b>Mafia Noir</b>\nXona oching yoki kod bilan qo‘shiling: 5–10 o‘yinchi, komissar, doktor, don va fuqarolar. Kecha harakatlari va kunduzgi ovoz berish 3D stolda.",
+      "🎭 <b>Mafia Noir</b>\nXona oching yoki kod bilan qo‘shiling: 5–10 o‘yinchi. Rolni tanlamaysiz — o‘yin boshlanishida komissar, doktor, don yoki fuqaro roli tasodifiy beriladi. Kecha harakatlari va kunduzgi ovoz berish 3D stolda.",
     chessText:
-      "♟ <b>Shaxmat</b>\nStol oching yoki do‘stingiz yuborgan kod bilan qo‘shiling. Oq tomon — stol egasida, qora — mehmonda.",
+      "♟ <b>Shaxmat</b>\nStol oching yoki do‘stingiz yuborgan kod bilan qo‘shiling. Sherik kelmasa bot bilan o‘ynang — Boshlang‘ichdan Grandmagistrgacha, Magnus uslubidagi taktika bilan. Oq tomon — stol egasida, qora — mehmonda.",
     arcadeText:
       "🕹 <b>Arcade</b>\n20+ litsenziyalangan onlayn o‘yin: jangovar, mantiqiy, poyga, sport va .io. Javondan tanlang — o‘yin shu sahifada ochiladi.",
     roomsTitle: (count: number) => `🟢 <b>Ochiq xonalar</b> — ${count}`,
@@ -157,9 +157,9 @@ const COPY = {
     chessButton: "Шахматный стол",
     arcadeButton: "Игры Arcade",
     mafiaText:
-      "🎭 <b>Mafia Noir</b>\nСоздай комнату или войди по коду: 5–10 игроков, комиссар, доктор, дон и мирные. Ночные действия и дневное голосование на 3D-столе.",
+      "🎭 <b>Mafia Noir</b>\nСоздай комнату или войди по коду: 5–10 игроков. Роль не выбирается — комиссар, доктор, дон или мирный выдаётся случайно в начале партии. Ночные действия и дневное голосование на 3D-столе.",
     chessText:
-      "♟ <b>Шахматы</b>\nСоздай стол или войди по коду друга. Белые — у хозяина стола, чёрные — у гостя.",
+      "♟ <b>Шахматы</b>\nСоздай стол или войди по коду друга. Если соперника нет — играй с ботом: от новичка до гроссмейстера с тактикой в стиле Магнуса. Белые — у хозяина стола, чёрные — у гостя.",
     arcadeText:
       "🕹 <b>Arcade</b>\n20+ лицензионных онлайн-игр: экшн, логика, гонки, спорт и .io. Выбери на полке — игра откроется на этой странице.",
     roomsTitle: (count: number) => `🟢 <b>Открытые комнаты</b> — ${count}`,
@@ -208,9 +208,9 @@ const COPY = {
     chessButton: "Chess table",
     arcadeButton: "Arcade games",
     mafiaText:
-      "🎭 <b>Mafia Noir</b>\nOpen a room or join by code: 5–10 players, commissioner, doctor, don and citizens. Night actions and daytime voting on a 3D table.",
+      "🎭 <b>Mafia Noir</b>\nOpen a room or join by code: 5–10 players. You do not pick a role — commissioner, doctor, don or citizen is dealt at random when the game starts. Night actions and daytime voting on a 3D table.",
     chessText:
-      "♟ <b>Chess</b>\nOpen a table or join with a friend’s code. White is the host, black is the guest.",
+      "♟ <b>Chess</b>\nOpen a table or join with a friend’s code. If nobody joins, play the bot — from beginner to grandmaster with Magnus-style tactics. White is the host, black is the guest.",
     arcadeText:
       "🕹 <b>Arcade</b>\n20+ licensed online games: action, puzzles, racing, sports and .io. Pick one on the shelf — it opens right on this page.",
     roomsTitle: (count: number) => `🟢 <b>Open rooms</b> — ${count}`,

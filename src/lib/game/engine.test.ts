@@ -78,6 +78,26 @@ describe("roles", () => {
       expect(roles).toContain("doctor");
     }
   });
+
+  it("deals roles randomly instead of following join order", () => {
+    const mulberry32 = (seed: number) => () => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let t = seed;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const donByRun = new Set<string>();
+    const commissarByRun = new Set<string>();
+    [1, 2, 3, 4, 5, 6].forEach((seed) => {
+      const room = newRoom(7);
+      startGame(room, room.hostId, T0 + 100, mulberry32(seed));
+      donByRun.add(byRole(room, "don").name);
+      commissarByRun.add(byRole(room, "commissar").name);
+    });
+    expect(donByRun.size).toBeGreaterThan(1);
+    expect(commissarByRun.size).toBeGreaterThan(1);
+  });
 });
 
 describe("room lifecycle", () => {

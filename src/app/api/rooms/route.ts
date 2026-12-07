@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import type { CharacterId } from "@/lib/game/characters";
+import type { CharacterChoice } from "@/lib/game/characters";
 import { apiError, json } from "@/lib/http/api";
 import { createRoomSchema } from "@/lib/http/schemas";
 import { rateLimit } from "@/lib/http/rate-limit";
@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
     const now = Date.now();
     const { room, playerId, token } = createRoomSession({
       name,
-      character: body.character as CharacterId,
+      character: body.character as CharacterChoice,
       settings: body.settings,
       telegramId: verified?.user.id ?? null,
       now,

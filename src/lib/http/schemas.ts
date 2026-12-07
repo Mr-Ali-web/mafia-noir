@@ -9,6 +9,8 @@ export const characterSchema = z
   })
   .transform((value) => value as (typeof CHARACTER_IDS)[number]);
 
+export const characterChoiceSchema = z.union([characterSchema, z.literal("random")]);
+
 export const settingsSchema = z
   .object({
     seats: z.number().int().min(5).max(10).optional(),
@@ -20,14 +22,14 @@ export const settingsSchema = z
 
 export const createRoomSchema = z.object({
   name: z.string().min(1).max(40),
-  character: characterSchema,
+  character: characterChoiceSchema,
   settings: settingsSchema.optional(),
   initData: z.string().max(8192).optional(),
 });
 
 export const joinRoomSchema = z.object({
   name: z.string().min(1).max(40),
-  character: characterSchema,
+  character: characterChoiceSchema,
   initData: z.string().max(8192).optional(),
 });
 

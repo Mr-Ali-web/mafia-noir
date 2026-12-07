@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import type { CharacterId } from "@/lib/game/characters";
+import type { CharacterChoice } from "@/lib/game/characters";
 import type { RoomView } from "@/lib/game/types";
 import { joinRoom, loadProfile, saveProfile, saveSession, fetchRoom, type Credentials } from "@/lib/client/api";
 import { CharacterPicker } from "@/components/play/character-picker";
@@ -19,7 +19,7 @@ export function JoinGate({
   onJoined: (credentials: Credentials) => void;
 }) {
   const [name, setName] = useState("");
-  const [character, setCharacter] = useState<CharacterId>("diva");
+  const [character, setCharacter] = useState<CharacterChoice>("random");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [roomInfo, setRoomInfo] = useState<RoomView | null>(null);
@@ -137,6 +137,7 @@ export function JoinGate({
                 <span className="text-xs font-medium text-muted">Stoldagi isming</span>
                 <input
                   ref={nameRef}
+                  suppressHydrationWarning
                   className="field"
                   value={name}
                   onChange={(event) => setName(event.target.value.slice(0, 20))}
@@ -146,8 +147,11 @@ export function JoinGate({
                 />
               </label>
               <div className="flex flex-col gap-2">
-                <span className="text-xs font-medium text-muted">Personaj</span>
+                <span className="text-xs font-medium text-muted">Tashqi ko‘rinish (skin)</span>
                 <CharacterPicker value={character} onChange={setCharacter} />
+                <p className="text-[11px] leading-relaxed text-muted-dim">
+                  Rolni tanlamaysiz — o‘yin boshlanganda tasodifiy rol beriladi.
+                </p>
               </div>
 
               {error ? (

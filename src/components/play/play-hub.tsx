@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import type { CharacterId } from "@/lib/game/characters";
+import type { CharacterChoice } from "@/lib/game/characters";
 import { createRoom, joinRoom, loadProfile, saveProfile, saveSession } from "@/lib/client/api";
 import { CharacterPicker } from "@/components/play/character-picker";
 import { SiteHeader } from "@/components/site-chrome";
@@ -19,7 +19,7 @@ const TEMPOS = [
 export function PlayHub({ initialCode }: { initialCode: string }) {
   const router = useRouter();
   const [name, setName] = useState("");
-  const [character, setCharacter] = useState<CharacterId>("don");
+  const [character, setCharacter] = useState<CharacterChoice>("random");
   const [seats, setSeats] = useState(8);
   const [tempo, setTempo] = useState<(typeof TEMPOS)[number]["id"]>("klassik");
   const [code, setCode] = useState(initialCode.slice(0, 5));
@@ -136,7 +136,7 @@ export function PlayHub({ initialCode }: { initialCode: string }) {
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader dense />
       <main id="main" className="shell py-10 md:py-14">
         <div className="max-w-[760px]">
           <span className="eyebrow">Qabulxona</span>
@@ -174,6 +174,7 @@ export function PlayHub({ initialCode }: { initialCode: string }) {
               <span className="text-xs font-medium text-muted">Ismingiz</span>
               <input
                 ref={nameRef}
+                suppressHydrationWarning
                 className="field"
                 value={name}
                 onChange={(event) => setName(event.target.value.slice(0, 20))}
@@ -185,8 +186,11 @@ export function PlayHub({ initialCode }: { initialCode: string }) {
             </label>
 
             <div className="flex flex-col gap-2">
-              <span className="text-xs font-medium text-muted">Personaj</span>
+              <span className="text-xs font-medium text-muted">Tashqi ko‘rinish (skin)</span>
               <CharacterPicker value={character} onChange={setCharacter} />
+              <p className="text-[11px] leading-relaxed text-muted-dim">
+                Rolni tanlamaysiz — o‘yin boshlanganda tasodifiy rol beriladi.
+              </p>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
@@ -235,6 +239,7 @@ export function PlayHub({ initialCode }: { initialCode: string }) {
               <label className="flex flex-col gap-2">
                 <span className="text-xs font-medium text-muted">Xona kodi</span>
                 <input
+                  suppressHydrationWarning
                   className="field text-center font-mono text-lg uppercase tracking-[0.45em]"
                   value={code}
                   onChange={(event) => setCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5))}
@@ -249,6 +254,7 @@ export function PlayHub({ initialCode }: { initialCode: string }) {
               <label className="flex flex-col gap-2">
                 <span className="text-xs font-medium text-muted">Stoldagi isming</span>
                 <input
+                  suppressHydrationWarning
                   className="field"
                   value={name}
                   onChange={(event) => setName(event.target.value.slice(0, 20))}

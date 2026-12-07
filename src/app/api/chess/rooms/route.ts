@@ -30,6 +30,7 @@ export async function POST(request: NextRequest) {
       name,
       telegramId: verified?.user.id ?? null,
       now,
+      botLevel: body.botLevel ?? null,
     });
     return json(
       {

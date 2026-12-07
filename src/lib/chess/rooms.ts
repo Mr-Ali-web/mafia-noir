@@ -11,6 +11,7 @@ import {
   type Color,
   type PieceType,
 } from "@/lib/chess/engine";
+import { chooseBotMove, getBotLevel, type BotLevel } from "@/lib/chess/ai";
 
 const ROOM_TTL_MS = 1000 * 60 * 60 * 4;
 const IDLE_TTL_MS = 1000 * 60 * 120;
@@ -47,6 +48,11 @@ export interface ChessHistoryEntry {
   at: number;
 }
 
+export interface ChessBot {
+  level: BotLevel;
+  color: Color;
+}
+
 export interface ChessRoom {
   code: string;
   createdAt: number;
@@ -56,6 +62,7 @@ export interface ChessRoom {
   seats: ChessSeat[];
   resignedBy: Color | null;
   rematchVotes: Color[];
+  bot: ChessBot | null;
 }
 
 export interface ChessPlayerView {
@@ -81,6 +88,7 @@ export interface ChessView {
   lastMove: { from: number; to: number } | null;
   rematchVotes: Color[];
   needsOpponent: boolean;
+  bot: { level: BotLevel; name: string } | null;
 }
 
 interface ChessStore {
@@ -151,7 +159,7 @@ export function listOpenChessRooms(now: number): Array<{
 }> {
   prune(now);
   return [...store.rooms.values()]
-    .filter((room) => room.seats.length < 2 && !room.resignedBy)
+    .filter((room) => room.seats.length < 2 && !room.resignedBy && !room.bot)
     .sort((a, b) => b.createdAt - a.createdAt)
     .slice(0, 8)
     .map((room) => ({
@@ -165,6 +173,7 @@ export function createChessRoom(input: {
   name: string;
   telegramId: string | null;
   now: number;
+  botLevel?: BotLevel | null;
 }): { room: ChessRoom; seat: ChessSeat; token: string } {
   prune(input.now);
   const { token, tokenHash } = issueToken();
@@ -177,6 +186,7 @@ export function createChessRoom(input: {
     joinedAt: input.now,
     lastSeenAt: input.now,
   };
+  const level = input.botLevel ?? null;
   const room: ChessRoom = {
     code: allocateCode(),
     createdAt: input.now,
@@ -186,9 +196,67 @@ export function createChessRoom(input: {
     seats: [seat],
     resignedBy: null,
     rematchVotes: [],
+    bot: null,
   };
+  if (level) attachBot(room, level, input.now);
   store.rooms.set(room.code, room);
   return { room, seat, token };
+}
+
+function botSeatName(level: BotLevel): string {
+  return `Bot · ${getBotLevel(level).name}`;
+}
+
+function attachBot(room: ChessRoom, level: BotLevel, now: number): void {
+  if (room.bot) return;
+  const color = room.seats.length === 0 ? "b" : opposite(room.seats[0].color);
+  room.seats.push({
+    id: `bot_${now.toString(36)}`,
+    name: botSeatName(level),
+    color,
+    tokenHash: "",
+    telegramId: null,
+    joinedAt: now,
+    lastSeenAt: now,
+  });
+  room.bot = { level, color };
+  room.updatedAt = now;
+}
+
+function playBotReply(room: ChessRoom, now: number): void {
+  const bot = room.bot;
+  if (!bot) return;
+  if (room.resignedBy) return;
+  const status = chessStatus(room.state);
+  if (status.over) return;
+  if (room.state.turn !== bot.color) return;
+  const move = chooseBotMove(room.state, bot.level);
+  if (!move) return;
+  const san = describeMove(room.state, move);
+  room.state = applyMove(room.state, move);
+  room.history.push({
+    san,
+    from: move.from,
+    to: move.to,
+    color: bot.color,
+    at: now,
+  });
+  room.updatedAt = now;
+}
+
+export function playAgainstBot(
+  room: ChessRoom,
+  seat: ChessSeat,
+  level: BotLevel,
+  now: number,
+): void {
+  if (room.resignedBy) throw new ChessError("O‘yin tugagan — rematch so‘rang", 409, "finished");
+  if (room.seats.length >= 2 && !room.bot) {
+    throw new ChessError("Stolda raqib bor", 409, "room_full");
+  }
+  attachBot(room, level, now);
+  seat.lastSeenAt = now;
+  playBotReply(room, now);
 }
 
 export function joinChessRoom(input: {
@@ -276,6 +344,7 @@ export function playChessMove(
   });
   room.updatedAt = now;
   seat.lastSeenAt = now;
+  playBotReply(room, now);
 }
 
 export function resignChessGame(room: ChessRoom, seat: ChessSeat, now: number): void {
@@ -289,12 +358,15 @@ export function requestChessRematch(room: ChessRoom, seat: ChessSeat, now: numbe
   if (!room.rematchVotes.includes(seat.color)) room.rematchVotes.push(seat.color);
   room.updatedAt = now;
   const bothSeated = room.seats.length === 2;
-  if (bothSeated && room.rematchVotes.length === 2) {
+  const ready = bothSeated && (room.bot ? room.rematchVotes.length >= 1 : room.rematchVotes.length === 2);
+  if (ready) {
     room.seats = room.seats.map((entry) => ({ ...entry, color: opposite(entry.color) }));
+    if (room.bot) room.bot = { ...room.bot, color: opposite(room.bot.color) };
     room.state = parseFen(START_FEN);
     room.history = [];
     room.resignedBy = null;
     room.rematchVotes = [];
+    playBotReply(room, now);
   }
 }
 
@@ -328,12 +400,13 @@ export function buildChessView(
     players: room.seats.map((entry) => ({
       name: entry.name,
       color: entry.color,
-      online: now - entry.lastSeenAt < ONLINE_WINDOW_MS,
+      online: entry.tokenHash === "" || now - entry.lastSeenAt < ONLINE_WINDOW_MS,
     })),
     you: seat ? { color: seat.color, name: seat.name } : null,
     history: room.history.slice(-60),
     lastMove: last ? { from: last.from, to: last.to } : null,
     rematchVotes: room.rematchVotes,
-    needsOpponent: room.seats.length < 2,
+    needsOpponent: room.seats.length < 2 && !room.bot,
+    bot: room.bot ? { level: room.bot.level, name: botSeatName(room.bot.level) } : null,
   };
 }

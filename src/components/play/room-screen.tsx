@@ -372,7 +372,9 @@ function LobbyPanel({
         <div className="mt-3">
           <CharacterPicker
             value={character}
+            allowRandom={false}
             onChange={(id) => {
+              if (id === "random") return;
               setCharacter(id);
               void act({ type: "character", character: id });
               haptic("select");

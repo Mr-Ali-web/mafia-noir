@@ -5,7 +5,7 @@ import { joinRoomSchema } from "@/lib/http/schemas";
 import { buildView } from "@/lib/game/view";
 import { joinRoomSession } from "@/lib/rooms/store";
 import { displayNameFromTelegram, verifyInitData } from "@/lib/telegram/auth";
-import type { CharacterId } from "@/lib/game/characters";
+import type { CharacterChoice } from "@/lib/game/characters";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +24,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ co
     const { room, playerId, token, reconnected } = joinRoomSession({
       code: formatRoomCode(code),
       name,
-      character: body.character as CharacterId,
+      character: body.character as CharacterChoice,
       telegramId: verified?.user.id ?? null,
       now,
     });

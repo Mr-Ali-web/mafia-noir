@@ -14,6 +14,7 @@ import type { ChessCredentials } from "@/lib/client/chess-api";
 import { joinChessRoom, loadChessSession, saveChessSession } from "@/lib/client/chess-api";
 import { loadProfile } from "@/lib/client/api";
 import { useChessRoom } from "@/lib/client/use-chess-room";
+import { BOT_LEVELS } from "@/lib/chess/ai";
 import { haptic, initTelegram, telegramInitData, telegramUserName } from "@/lib/telegram/webapp";
 
 const GLYPHS: Record<PieceType, string> = {
@@ -94,8 +95,8 @@ function PlayerCard({
 }) {
   return (
     <div
-      className={`flex items-center justify-between gap-3 rounded-[16px] border px-3.5 py-2.5 ${
-        active ? "border-[#C9BCF8] bg-white" : "border-[var(--sh-line)] bg-white/60"
+      className={`flex items-center justify-between gap-3 rounded-[16px] border px-3.5 py-2.5 text-[#221C3A] ${
+        active ? "border-[#C9BCF8] bg-white" : "border-[var(--sh-line)] bg-white"
       }`}
     >
       <div className="flex min-w-0 items-center gap-2.5">
@@ -109,12 +110,12 @@ function PlayerCard({
         <span className="truncate text-sm font-semibold">
           {empty ? "Bo‘sh o‘rindiq" : name}
         </span>
-        <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--sh-muted)]">
+        <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#5F5878]">
           {color === "w" ? "oq" : "qora"}
         </span>
       </div>
       {!empty ? (
-        <span className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--sh-muted)]">
+        <span className="flex items-center gap-1.5 text-[11px] font-medium text-[#5F5878]">
           <span
             className="inline-block h-1.5 w-1.5 rounded-full"
             style={{ background: online ? "#0F9E93" : "#C4BFD6" }}
@@ -286,14 +287,18 @@ export function ChessRoom({ code }: { code: string }) {
           ? `Durang (${REASON_LABEL[status.reason ?? ""] ?? "tenglik"})`
           : status.winner === myColor
             ? "Siz yutdingiz"
-            : "Sherik yutdi"
+            : state.bot
+              ? "Bot yutdi"
+              : "Sherik yutdi"
         : state.turn === myColor
           ? status.check
             ? "Shoh! Sizning yurishingiz"
             : "Sizning yurishingiz"
-          : status.check
-            ? "Sherik shoh ostida"
-            : "Sherikning navbati";
+          : state.bot
+            ? "Bot o‘ylayapti…"
+            : status.check
+              ? "Sherik shoh ostida"
+              : "Sherikning navbati";
 
   const movePairs: Array<{ number: number; white?: string; black?: string }> = [];
   state.history.forEach((entry, index) => {
@@ -510,6 +515,29 @@ export function ChessRoom({ code }: { code: string }) {
                   <CopyButton text={inviteUrl} label="Havolani nusxalash" />
                   <CopyButton text={state.code} label="Kodni nusxalash" />
                 </div>
+                <div className="mt-4 border-t border-[var(--sh-line)] pt-3">
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--sh-muted)]">
+                    Yoki bot bilan o‘ynang
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--sh-muted)]">
+                    Hech kim kelmasa, kuchini o‘zingiz tanlang — Grandmagistr Magnus
+                    taktikasiga yaqin hisoblaydi.
+                  </p>
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    {BOT_LEVELS.map((level) => (
+                      <button
+                        key={level.id}
+                        type="button"
+                        onClick={() => void act({ type: "bot", level: level.id })}
+                        disabled={pending}
+                        className="min-h-[40px] rounded-[12px] border border-[var(--sh-line)] bg-white px-2 text-[12px] font-semibold transition-colors hover:bg-[var(--sh-accent-soft)]"
+                        title={level.blurb}
+                      >
+                        {level.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
             ) : null}
 
@@ -523,8 +551,10 @@ export function ChessRoom({ code }: { code: string }) {
                       : "Bu safar sherik kuchli"}
                 </h2>
                 <p className="mt-1 text-xs text-[var(--sh-muted)]">
-                  {REASON_LABEL[status.reason ?? ""] ?? "o‘yin tugadi"}. Ikkala tomon ham
-                  tasdiqlasa, ranglar almashadi.
+                  {REASON_LABEL[status.reason ?? ""] ?? "o‘yin tugadi"}.{" "}
+                  {state.bot
+                    ? "Ranglar almashadi va yangi partiya darhol boshlanadi."
+                    : "Ikkala tomon ham tasdiqlasa, ranglar almashadi."}
                 </p>
                 <button
                   type="button"

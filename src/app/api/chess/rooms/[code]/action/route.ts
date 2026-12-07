@@ -5,6 +5,7 @@ import {
   buildChessView,
   ChessError,
   getChessRoomOrThrow,
+  playAgainstBot,
   playChessMove,
   requestChessRematch,
   resignChessGame,
@@ -32,6 +33,8 @@ export async function POST(request: NextRequest, context: { params: Promise<{ co
       playChessMove(room, seat, { from: body.from, to: body.to, promotion: body.promotion }, now);
     } else if (body.type === "resign") {
       resignChessGame(room, seat, now);
+    } else if (body.type === "bot") {
+      playAgainstBot(room, seat, body.level, now);
     } else {
       requestChessRematch(room, seat, now);
     }

@@ -1,4 +1,5 @@
 import type { ChessView } from "@/lib/chess/rooms";
+import type { BotLevel } from "@/lib/chess/ai";
 import { ApiError } from "@/lib/client/api";
 
 export interface ChessCredentials {
@@ -58,6 +59,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 export async function createChessRoom(input: {
   name: string;
   initData?: string;
+  botLevel?: BotLevel;
 }): Promise<{ state: ChessView; credentials: ChessCredentials }> {
   return request("/api/chess/rooms", { method: "POST", body: JSON.stringify(input) });
 }
@@ -91,7 +93,8 @@ export async function fetchOpenChessRooms(): Promise<{
 export type ChessAction =
   | { type: "move"; from: number; to: number; promotion?: "q" | "r" | "b" | "n" }
   | { type: "resign" }
-  | { type: "rematch" };
+  | { type: "rematch" }
+  | { type: "bot"; level: BotLevel };
 
 export async function sendChessAction(
   code: string,

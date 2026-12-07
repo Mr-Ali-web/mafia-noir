@@ -10,6 +10,7 @@ import {
   saveChessSession,
 } from "@/lib/client/chess-api";
 import { loadProfile } from "@/lib/client/api";
+import { BOT_LEVELS, type BotLevel } from "@/lib/chess/ai";
 import { haptic, initTelegram, telegramInitData, telegramUserName } from "@/lib/telegram/webapp";
 
 interface OpenRoom {
@@ -30,6 +31,7 @@ export function ChessHub() {
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
+  const [botLevel, setBotLevel] = useState<BotLevel | null>(null);
   const [joining, setJoining] = useState(false);
   const [rooms, setRooms] = useState<OpenRoom[]>([]);
   const initDataRef = useRef<string | undefined>(undefined);
@@ -94,6 +96,31 @@ export function ChessHub() {
     }
   };
 
+  const handleBot = async (level: BotLevel) => {
+    const nameError = validateName(name);
+    if (nameError) {
+      setError(nameError);
+      nameRef.current?.focus();
+      return;
+    }
+    setError(null);
+    setBotLevel(level);
+    try {
+      const result = await createChessRoom({
+        name: name.trim(),
+        initData: initDataRef.current,
+        botLevel: level,
+      });
+      saveChessSession(result.credentials);
+      haptic("success");
+      router.push(`/play/chess/${result.credentials.code}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Bot bilan stol ochilmadi");
+      haptic("error");
+      setBotLevel(null);
+    }
+  };
+
   const handleJoin = async (event: React.FormEvent, joinCode?: string) => {
     event.preventDefault();
     const target = (joinCode ?? code).trim().toUpperCase();
@@ -147,8 +174,8 @@ export function ChessHub() {
           <p className="shelf-eyebrow">Sherik bilan · 2 o‘yinchi</p>
           <h1 className="section-title mt-4">Shaxmat stolini oching</h1>
           <p className="mt-4 max-w-[54ch] text-[15px] leading-relaxed text-[var(--sh-muted)]">
-            Oq tomon sizda. Kodni do‘stingizga yuboring — u qora bo‘lib qo‘shiladi.
-            Rokirovka, o‘tish va piyoda ko‘tarilishi to‘liq qo‘llanadi.
+            Do‘stingiz bilan onlayn o‘ynang yoki hech kim kelmasa botga qarshi chiqing.
+            Oq tomon sizda. Rokirovka, o‘tish va piyoda ko‘tarilishi to‘liq qo‘llanadi.
           </p>
         </div>
 
@@ -208,6 +235,33 @@ export function ChessHub() {
             </button>
           </form>
         </div>
+
+        <section className="mt-10">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold tracking-[-0.01em]">Bot bilan o‘ynash</h2>
+            <span className="text-xs text-[var(--sh-muted)]">Sherik kerak emas</span>
+          </div>
+          <p className="mt-1 text-sm text-[var(--sh-muted)]">
+            Hech kim qo‘shilmasa ham o‘ynayverasiz. Kuchini o‘zingiz tanlang — yuqori
+            daraja Magnus uslubidagi chuqur hisob va qurbonliklarni ko‘radi.
+          </p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {BOT_LEVELS.map((level) => (
+              <button
+                key={level.id}
+                type="button"
+                onClick={() => void handleBot(level.id)}
+                disabled={botLevel !== null || creating}
+                className="shelf-soft flex min-h-[92px] flex-col items-start gap-1 px-4 py-3 text-left transition-colors hover:border-[var(--sh-accent)]"
+              >
+                <span className="text-sm font-semibold">{level.name}</span>
+                <span className="text-xs leading-relaxed text-[var(--sh-muted)]">
+                  {botLevel === level.id ? "Stol ochilmoqda…" : level.blurb}
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
 
         <section className="mt-10">
           <div className="flex items-center justify-between gap-3">

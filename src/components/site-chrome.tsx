@@ -19,25 +19,35 @@ export function Logo({ compact = false }: { compact?: boolean }) {
   );
 }
 
-export function SiteHeader() {
+export function SiteHeader({ dense = false }: { dense?: boolean }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-[rgba(245,240,232,0.07)] bg-[rgba(11,11,18,0.78)] backdrop-blur-xl">
+    <header
+      className={`${
+        dense ? "relative" : "sticky top-0"
+      } z-40 border-b border-[rgba(245,240,232,0.07)] bg-[rgba(11,11,18,0.94)] backdrop-blur-xl`}
+    >
       <div className="shell flex h-[72px] items-center justify-between gap-4">
-        <Logo />
-        <nav aria-label="Asosiy navigatsiya" className="hidden items-center gap-8 text-sm md:flex">
-          <a className="text-muted transition-colors hover:text-ivory" href="#sahna">
-            Sahna
-          </a>
-          <a className="text-muted transition-colors hover:text-ivory" href="#qoidalar">
-            Qoidalar
-          </a>
-          <a className="text-muted transition-colors hover:text-ivory" href="#rollar">
-            Rollar
-          </a>
-          <a className="text-muted transition-colors hover:text-ivory" href="#xavfsizlik">
-            Xavfsizlik
-          </a>
-        </nav>
+        <Logo compact={dense} />
+        {dense ? (
+          <span className="hidden text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-dim sm:block">
+            Qabulxona
+          </span>
+        ) : (
+          <nav aria-label="Asosiy navigatsiya" className="hidden items-center gap-8 text-sm md:flex">
+            <a className="text-muted transition-colors hover:text-ivory" href="#sahna">
+              Sahna
+            </a>
+            <a className="text-muted transition-colors hover:text-ivory" href="#qoidalar">
+              Qoidalar
+            </a>
+            <a className="text-muted transition-colors hover:text-ivory" href="#rollar">
+              Rollar
+            </a>
+            <a className="text-muted transition-colors hover:text-ivory" href="#xavfsizlik">
+              Xavfsizlik
+            </a>
+          </nav>
+        )}
         <Link href="/play" className="btn btn-ghost !min-h-[40px] !px-4 text-[13px]">
           Xonaga kirish
         </Link>

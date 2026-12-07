@@ -16,7 +16,8 @@ import {
   vote,
 } from "@/lib/game/engine";
 import type { Room, RoomSettings, ChatChannel } from "@/lib/game/types";
-import type { CharacterId } from "@/lib/game/characters";
+import type { CharacterChoice, CharacterId } from "@/lib/game/characters";
+import { resolveCharacter } from "@/lib/game/characters";
 
 const ROOM_TTL_MS = 1000 * 60 * 60 * 4;
 const IDLE_TTL_MS = 1000 * 60 * 90;
@@ -74,17 +75,18 @@ export function getRoomOrThrow(code: string, now: number): Room {
 
 export function createRoomSession(input: {
   name: string;
-  character: CharacterId;
+  character: CharacterChoice;
   settings?: Partial<RoomSettings>;
   telegramId: string | null;
   now: number;
+  random?: () => number;
 }): { room: Room; playerId: string; token: string } {
   prune(input.now);
   const { token, tokenHash } = issueToken();
   const { room, player } = createRoom({
     code: allocateCode(),
     hostName: input.name,
-    character: input.character,
+    character: resolveCharacter(input.character, input.random),
     tokenHash,
     telegramId: input.telegramId,
     settings: input.settings,
@@ -97,9 +99,10 @@ export function createRoomSession(input: {
 export function joinRoomSession(input: {
   code: string;
   name: string;
-  character: CharacterId;
+  character: CharacterChoice;
   telegramId: string | null;
   now: number;
+  random?: () => number;
 }): { room: Room; playerId: string; token: string; reconnected: boolean } {
   const room = getRoomOrThrow(input.code, input.now);
   if (input.telegramId) {
@@ -114,7 +117,7 @@ export function joinRoomSession(input: {
   const { token, tokenHash } = issueToken();
   const player = addPlayer(room, {
     name: input.name,
-    character: input.character,
+    character: resolveCharacter(input.character, input.random),
     tokenHash,
     telegramId: input.telegramId,
     now: input.now,
