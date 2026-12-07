@@ -13,7 +13,7 @@ import { statsSnapshot } from "@/lib/server/stats";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Admin — Noir Arena",
+  title: "Admin",
   robots: { index: false, follow: false },
 };
 
