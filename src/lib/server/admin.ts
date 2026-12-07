@@ -5,7 +5,7 @@ export const ADMIN_COOKIE = "noir_admin";
 
 export function adminToken(): string | null {
   const token = process.env.ADMIN_TOKEN;
-  return token && token.length >= 16 ? token : null;
+  return token && token.length >= 8 ? token : null;
 }
 
 function digest(value: string): Buffer {

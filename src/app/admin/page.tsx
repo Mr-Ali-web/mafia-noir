@@ -72,7 +72,7 @@ export default async function AdminPage({
       <main className="shell flex min-h-[100svh] max-w-[560px] flex-col justify-center">
         <h1 className="font-display text-3xl text-ivory">Admin panel</h1>
         <p className="mt-3 text-sm leading-relaxed text-muted">
-          `ADMIN_TOKEN` sozlanmagan. Render xizmatining Environment bo‘limida kamida 16
+          `ADMIN_TOKEN` sozlanmagan. Render xizmatining Environment bo‘limida kamida 8
           belgili kalit qo‘shing, so‘ng sahifani yangilang.
         </p>
       </main>
