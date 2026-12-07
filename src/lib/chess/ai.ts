@@ -27,7 +27,7 @@ export const BOT_LEVELS: BotLevelMeta[] = [
     blurb: "Yangi o‘rganayotganlarga — sodda, xatolarga yo‘l qo‘yadi.",
     depth: 1,
     quiescence: false,
-    timeMs: 120,
+    timeMs: 100,
     blunderChance: 0.22,
   },
   {
@@ -36,7 +36,7 @@ export const BOT_LEVELS: BotLevelMeta[] = [
     blurb: "Ikkita yurishni ko‘radi, donalarni bepul bermaydi.",
     depth: 2,
     quiescence: false,
-    timeMs: 250,
+    timeMs: 150,
     blunderChance: 0.06,
   },
   {
@@ -45,7 +45,7 @@ export const BOT_LEVELS: BotLevelMeta[] = [
     blurb: "Taktikani hisoblaydi, kombinirovat qurbonliklarni topadi.",
     depth: 3,
     quiescence: true,
-    timeMs: 600,
+    timeMs: 350,
     blunderChance: 0,
   },
   {
@@ -54,7 +54,7 @@ export const BOT_LEVELS: BotLevelMeta[] = [
     blurb: "Magnus uslubi: chuqur hisob, qurbonliklar va oxirgi o‘yin aniqligi.",
     depth: 4,
     quiescence: true,
-    timeMs: 1600,
+    timeMs: 850,
     blunderChance: 0,
   },
 ];
@@ -222,18 +222,16 @@ function quiescence(
   ply: number,
 ): number {
   checkTime(context);
-  const status = chessStatus(state);
-  if (status.over) {
-    if (status.reason === "checkmate") {
-      return -MATE + ply;
-    }
-    return 0;
+  const standing = legalMoves(state);
+  if (standing.length === 0) {
+    const status = chessStatus(state);
+    return status.reason === "checkmate" ? -MATE + ply : 0;
   }
   const standPat = evaluate(state);
   if (standPat >= beta) return beta;
   if (standPat > alpha) alpha = standPat;
   if (ply > 8) return alpha;
-  const captures = legalMoves(state).filter(
+  const captures = standing.filter(
     (move) => move.capture || move.promotion || move.enPassant,
   );
   for (const move of orderMoves(state, captures)) {
@@ -253,19 +251,19 @@ function negamax(
   ply: number,
 ): number {
   checkTime(context);
-  const status = chessStatus(state);
-  if (status.over) {
-    if (status.reason === "checkmate") {
-      return -MATE + ply;
-    }
-    return 0;
-  }
   if (depth <= 0) {
     if (context.level.quiescence) return quiescence(state, alpha, beta, context, ply);
+    const leafMoves = legalMoves(state);
+    if (leafMoves.length === 0) {
+      return chessStatus(state).reason === "checkmate" ? -MATE + ply : 0;
+    }
     return evaluate(state);
   }
-  const moves = orderMoves(state, legalMoves(state));
-  if (moves.length === 0) return evaluate(state);
+  const available = legalMoves(state);
+  if (available.length === 0) {
+    return chessStatus(state).reason === "checkmate" ? -MATE + ply : 0;
+  }
+  const moves = orderMoves(state, available);
   let best = -Infinity;
   for (const move of moves) {
     const score = -negamax(applyMove(state, move), depth - 1, -beta, -alpha, context, ply + 1);

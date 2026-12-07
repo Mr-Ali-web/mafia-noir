@@ -12,6 +12,7 @@ import {
   type PieceType,
 } from "@/lib/chess/engine";
 import { chooseBotMove, getBotLevel, type BotLevel } from "@/lib/chess/ai";
+import { recordChessMove } from "@/lib/server/stats";
 
 const ROOM_TTL_MS = 1000 * 60 * 60 * 4;
 const IDLE_TTL_MS = 1000 * 60 * 120;
@@ -241,6 +242,7 @@ function playBotReply(room: ChessRoom, now: number): void {
     color: bot.color,
     at: now,
   });
+  recordChessMove(true);
   room.updatedAt = now;
 }
 
@@ -342,6 +344,7 @@ export function playChessMove(
     color: seat.color,
     at: now,
   });
+  recordChessMove(false);
   room.updatedAt = now;
   seat.lastSeenAt = now;
   playBotReply(room, now);

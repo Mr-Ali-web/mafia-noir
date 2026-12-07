@@ -5,6 +5,7 @@ import { displayNameFromTelegram, verifyInitData } from "@/lib/telegram/auth";
 import { buildChessView, joinChessRoom } from "@/lib/chess/rooms";
 import { chessJoinSchema } from "@/lib/chess/schema";
 import { chessApiError } from "@/lib/chess/http";
+import { recordMiniAppUser } from "@/lib/server/stats";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +29,12 @@ export async function POST(request: NextRequest, context: { params: Promise<{ co
       token: body.token ?? readToken(request),
       now,
     });
+    if (!reconnected) {
+      recordMiniAppUser(
+        verified?.user.id ?? null,
+        request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null,
+      );
+    }
     return json({
       state: buildChessView(room, seat, now),
       credentials: { code: room.code, playerId: seat.id, token },

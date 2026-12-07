@@ -5,6 +5,7 @@ import { createRoomSchema } from "@/lib/http/schemas";
 import { rateLimit } from "@/lib/http/rate-limit";
 import { buildView } from "@/lib/game/view";
 import { createRoomSession, listRooms } from "@/lib/rooms/store";
+import { recordMiniAppUser, recordRoomCreated } from "@/lib/server/stats";
 import { displayNameFromTelegram, verifyInitData } from "@/lib/telegram/auth";
 
 export const dynamic = "force-dynamic";
@@ -45,6 +46,11 @@ export async function POST(request: NextRequest) {
       telegramId: verified?.user.id ?? null,
       now,
     });
+    recordMiniAppUser(
+      verified?.user.id ?? null,
+      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null,
+    );
+    recordRoomCreated();
     return json(
       {
         state: buildView(room, playerId, now),

@@ -4,6 +4,7 @@ import { rateLimit } from "@/lib/http/rate-limit";
 import { joinRoomSchema } from "@/lib/http/schemas";
 import { buildView } from "@/lib/game/view";
 import { joinRoomSession } from "@/lib/rooms/store";
+import { recordMiniAppUser, recordRoomJoined } from "@/lib/server/stats";
 import { displayNameFromTelegram, verifyInitData } from "@/lib/telegram/auth";
 import type { CharacterChoice } from "@/lib/game/characters";
 
@@ -28,6 +29,13 @@ export async function POST(request: NextRequest, context: { params: Promise<{ co
       telegramId: verified?.user.id ?? null,
       now,
     });
+    if (!reconnected) {
+      recordMiniAppUser(
+        verified?.user.id ?? null,
+        request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null,
+      );
+      recordRoomJoined();
+    }
     return json({
       state: buildView(room, playerId, now),
       credentials: { code: room.code, playerId, token },

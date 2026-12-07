@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { json } from "@/lib/http/api";
 import { listRooms } from "@/lib/rooms/store";
+import { recordTelegramUser } from "@/lib/server/stats";
 import {
   appBaseUrl,
   getBotUsername,
@@ -37,7 +38,7 @@ interface TelegramMessage {
   message_id: number;
   text?: string;
   chat: { id: number; type: string };
-  from?: { first_name?: string; username?: string; language_code?: string };
+  from?: { id?: number; first_name?: string; username?: string; language_code?: string };
 }
 
 interface TelegramUpdate {
@@ -68,6 +69,7 @@ export async function POST(request: NextRequest) {
 
   const message = update.message;
   if (!message?.text) return json({ ok: true, command: null });
+  recordTelegramUser(message.from?.id);
 
   const base = appBaseUrl(request.url);
   const locale = resolveLocale(message.from?.language_code);

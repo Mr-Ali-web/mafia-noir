@@ -5,6 +5,7 @@ import { displayNameFromTelegram, verifyInitData } from "@/lib/telegram/auth";
 import { buildChessView, createChessRoom, listOpenChessRooms } from "@/lib/chess/rooms";
 import { chessCreateSchema } from "@/lib/chess/schema";
 import { chessApiError } from "@/lib/chess/http";
+import { recordChessTable, recordMiniAppUser } from "@/lib/server/stats";
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +33,11 @@ export async function POST(request: NextRequest) {
       now,
       botLevel: body.botLevel ?? null,
     });
+    recordMiniAppUser(
+      verified?.user.id ?? null,
+      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null,
+    );
+    recordChessTable(Boolean(body.botLevel));
     return json(
       {
         state: buildChessView(room, seat, now),
