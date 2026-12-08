@@ -7,6 +7,7 @@ import {
   getBotUsername,
   keyboard,
   sendTelegramMessage,
+  sendTelegramPhoto,
   startKeyboard,
   urlButton,
   webAppButton,
@@ -201,22 +202,27 @@ export async function POST(request: NextRequest) {
     }
 
     const roomCode = roomCodeFromPayload(parsed.payload);
-    const delivered = await sendTelegramMessage({
-      chatId: message.chat.id,
-      text: welcomeText(locale, message.from?.first_name, roomCode),
-      markup: startKeyboard({
-        appUrl: base,
-        webApp: useWebApp,
-        roomCode,
-        labels: {
-          primary: roomCode ? text.button : isPrivate ? text.startButton : text.groupButton,
-          mafia: text.mafiaButton,
-          chess: text.chessButton,
-          arcade: text.arcadeButton,
-          shelf: text.gamesButton,
-        },
-      }),
+    const caption = welcomeText(locale, message.from?.first_name, roomCode);
+    const markup = startKeyboard({
+      appUrl: base,
+      webApp: useWebApp,
+      roomCode,
+      labels: {
+        primary: roomCode ? text.button : isPrivate ? text.startButton : text.groupButton,
+        mafia: text.mafiaButton,
+        chess: text.chessButton,
+        arcade: text.arcadeButton,
+        shelf: text.gamesButton,
+      },
     });
+    const chatId = message.chat.id;
+    const bannerUrl = base ? `${base.replace(/\/$/, "")}/brand/start-banner.png` : "";
+    const sendText = () => sendTelegramMessage({ chatId, text: caption, markup });
+    const delivered =
+      bannerUrl && caption.length <= 1024
+        ? (await sendTelegramPhoto({ chatId, photoUrl: bannerUrl, caption, markup })) ||
+          (await sendText())
+        : await sendText();
     return json({ ok: true, command: parsed.name, locale, code: roomCode, delivered });
   } catch (error) {
     console.error("telegram webhook failed", error);

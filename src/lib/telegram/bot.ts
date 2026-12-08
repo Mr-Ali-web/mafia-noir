@@ -99,6 +99,36 @@ export async function sendTelegramMessage(
 
 let cachedUsername: string | null = null;
 
+export async function sendTelegramPhoto(
+  input: {
+    chatId: number | string;
+    photoUrl: string;
+    caption: string;
+    markup?: InlineKeyboard;
+  },
+  botToken: string | undefined = process.env.TELEGRAM_BOT_TOKEN,
+): Promise<boolean> {
+  if (!botToken) return false;
+  const payload: Record<string, unknown> = {
+    chat_id: input.chatId,
+    photo: input.photoUrl,
+    caption: input.caption,
+    parse_mode: "HTML",
+  };
+  if (input.markup) payload.reply_markup = input.markup;
+  try {
+    const response = await fetch(`https://api.telegram.org/bot${botToken}/sendPhoto`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(8000),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
 export async function getBotUsername(
   botToken: string | undefined = process.env.TELEGRAM_BOT_TOKEN,
 ): Promise<string | null> {

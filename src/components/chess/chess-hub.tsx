@@ -154,7 +154,7 @@ export function ChessHub() {
 
   return (
     <div className="shelf">
-      <header className="border-b border-[var(--sh-line)] bg-[rgba(244,241,251,0.9)]">
+      <header className="border-b border-[var(--sh-line)] bg-[rgba(11,11,18,0.94)] backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:px-8">
           <Link href="/play" className="flex items-center gap-2 text-sm font-medium text-[var(--sh-muted)] transition-colors hover:text-[var(--sh-text)]">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -162,7 +162,7 @@ export function ChessHub() {
             </svg>
             Javon
           </Link>
-          <span className="text-[13px] font-semibold tracking-[0.14em]">SHAXMAT</span>
+          <span className="text-[13px] font-semibold tracking-[0.14em] text-[var(--sh-text)]">SHAXMAT</span>
           <Link href="/play/mafia" className="text-sm font-medium text-[var(--sh-muted)] hover:text-[var(--sh-text)]">
             Mafia
           </Link>
@@ -182,7 +182,7 @@ export function ChessHub() {
         {error ? (
           <p
             role="alert"
-            className="mt-6 rounded-[14px] border border-[#F3C2CC] bg-[#FDEFF2] px-4 py-3 text-sm font-medium text-[#9F1239]"
+            className="mt-6 rounded-[14px] border border-[#7F1D1D] bg-[#2A1113] px-4 py-3 text-sm font-medium text-[#FCA5A5]"
           >
             {error}
           </p>

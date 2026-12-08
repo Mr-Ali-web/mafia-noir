@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ChessPiece } from "@/components/chess/chess-pieces";
 import {
   legalMovesFrom,
   parseFen,
@@ -17,15 +18,6 @@ import { useChessRoom } from "@/lib/client/use-chess-room";
 import { BOT_LEVELS } from "@/lib/chess/ai";
 import { haptic, initTelegram, telegramInitData, telegramUserName } from "@/lib/telegram/webapp";
 
-const GLYPHS: Record<PieceType, string> = {
-  k: "♚",
-  q: "♛",
-  r: "♜",
-  b: "♝",
-  n: "♞",
-  p: "♟",
-};
-
 const REASON_LABEL: Record<string, string> = {
   checkmate: "shoh va mat",
   resign: "taslim bo‘ldi",
@@ -34,23 +26,14 @@ const REASON_LABEL: Record<string, string> = {
   material: "kam material",
 };
 
-function PieceGlyph({ type, color }: { type: PieceType; color: Color }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="select-none"
-      style={{
-        fontSize: "clamp(20px, 8.2vw, 46px)",
-        lineHeight: 1,
-        color: color === "w" ? "#fff" : "#1A1533",
-        WebkitTextStroke: color === "w" ? "1.2px #1A1533" : undefined,
-        textShadow: color === "b" ? "0 1px 0 rgba(255,255,255,0.35)" : undefined,
-      }}
-    >
-      {GLYPHS[type]}
-    </span>
-  );
-}
+const PIECE_NAME: Record<PieceType, string> = {
+  k: "shoh",
+  q: "farzin",
+  r: "rux",
+  b: "fil",
+  n: "ot",
+  p: "piyoda",
+};
 
 function CopyButton({ text, label }: { text: string; label: string }) {
   const [copied, setCopied] = useState(false);
@@ -342,65 +325,113 @@ export function ChessRoom({ code }: { code: string }) {
             />
 
             <div className="relative mt-2.5">
-              <div
-                className="grid grid-cols-8 overflow-hidden rounded-[18px] border border-[#D7CEF4] shadow-[0_18px_40px_-28px_rgba(26,21,51,0.55)]"
-                role="grid"
-                aria-label="Shaxmat taxtasi"
-              >
-                {(flipped ? Array.from({ length: 64 }, (_, index) => 63 - index) : Array.from({ length: 64 }, (_, index) => index)).map(
-                  (square) => {
-                    const piece = position?.board[square] ?? null;
-                    const file = square % 8;
-                    const rank = Math.floor(square / 8);
-                    const light = (file + rank) % 2 === 0;
-                    const isSelected = selected === square;
-                    const isTarget = boardMoves.some((move) => move.to === square);
-                    const isCapture = isTarget && Boolean(piece);
-                    const isLast =
-                      state.lastMove?.from === square || state.lastMove?.to === square;
-                    return (
-                      <button
-                        key={square}
-                        type="button"
-                        role="gridcell"
-                        onClick={() => onSquare(square)}
-                        aria-label={`${squareName(square)}${piece ? `, ${piece.color === "w" ? "oq" : "qora"} ${piece.type}` : ""}${isTarget ? ", yurish mumkin" : ""}`}
-                        className="relative flex aspect-square items-center justify-center transition-colors duration-100 focus-visible:z-10"
-                        style={{ background: light ? "#EFEBFB" : "#8F7FEA" }}
-                      >
-                        {isLast ? (
+              <div className="rounded-[14px] bg-[#262421] p-1.5 shadow-[0_24px_48px_-30px_rgba(0,0,0,0.85)] ring-1 ring-white/10 sm:p-2">
+                <div
+                  className="grid grid-cols-8 overflow-hidden rounded-[6px]"
+                  role="grid"
+                  aria-label="Shaxmat taxtasi"
+                >
+                  {(flipped ? Array.from({ length: 64 }, (_, index) => 63 - index) : Array.from({ length: 64 }, (_, index) => index)).map(
+                    (square, visualIndex) => {
+                      const piece = position?.board[square] ?? null;
+                      const file = square % 8;
+                      const rank = Math.floor(square / 8);
+                      const light = (file + rank) % 2 === 0;
+                      const isSelected = selected === square;
+                      const isTarget = boardMoves.some((move) => move.to === square);
+                      const isCapture = isTarget && Boolean(piece);
+                      const isLast =
+                        state.lastMove?.from === square || state.lastMove?.to === square;
+                      const isCheck =
+                        status.check &&
+                        piece?.type === "k" &&
+                        piece.color === position?.turn;
+                      const row = Math.floor(visualIndex / 8);
+                      const col = visualIndex % 8;
+                      return (
+                        <button
+                          key={square}
+                          type="button"
+                          role="gridcell"
+                          onClick={() => onSquare(square)}
+                          aria-label={`${squareName(square)}${piece ? `, ${piece.color === "w" ? "oq" : "qora"} ${PIECE_NAME[piece.type]}` : ""}${isTarget ? ", yurish mumkin" : ""}`}
+                          className="group relative flex aspect-square items-center justify-center focus-visible:z-10"
+                          style={{ background: light ? "#EBECD0" : "#779556" }}
+                        >
+                          {isLast ? (
+                            <span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute inset-0"
+                              style={{ background: "rgba(247, 247, 105, 0.45)" }}
+                            />
+                          ) : null}
+                          {isSelected ? (
+                            <span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute inset-0"
+                              style={{ background: "rgba(247, 247, 105, 0.6)" }}
+                            />
+                          ) : null}
                           <span
                             aria-hidden="true"
-                            className="pointer-events-none absolute inset-0"
-                            style={{ background: "rgba(253, 230, 138, 0.42)" }}
+                            className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-100 group-hover:opacity-100"
+                            style={{ background: "rgba(255, 255, 255, 0.14)" }}
                           />
-                        ) : null}
-                        {isSelected ? (
-                          <span
-                            aria-hidden="true"
-                            className="pointer-events-none absolute inset-0"
-                            style={{ boxShadow: "inset 0 0 0 3px #5B3DF5" }}
-                          />
-                        ) : null}
-                        {piece ? <PieceGlyph type={piece.type} color={piece.color} /> : null}
-                        {isTarget && !isCapture ? (
-                          <span
-                            aria-hidden="true"
-                            className="pointer-events-none absolute h-[26%] w-[26%] rounded-full"
-                            style={{ background: "rgba(26, 21, 51, 0.26)" }}
-                          />
-                        ) : null}
-                        {isCapture ? (
-                          <span
-                            aria-hidden="true"
-                            className="pointer-events-none absolute inset-[6%] rounded-[10px]"
-                            style={{ boxShadow: "inset 0 0 0 3px rgba(26, 21, 51, 0.42)" }}
-                          />
-                        ) : null}
-                      </button>
-                    );
-                  },
-                )}
+                          {isCheck ? (
+                            <span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute inset-0"
+                              style={{
+                                background:
+                                  "radial-gradient(circle, rgba(255, 70, 70, 0.95) 0%, rgba(231, 35, 35, 0.62) 45%, rgba(231, 35, 35, 0) 74%)",
+                              }}
+                            />
+                          ) : null}
+                          {row === 7 ? (
+                            <span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute bottom-0.5 right-1 text-[9px] font-semibold leading-none sm:text-[11px]"
+                              style={{ color: light ? "#779556" : "#EBECD0" }}
+                            >
+                              {"abcdefgh"[flipped ? 7 - file : file]}
+                            </span>
+                          ) : null}
+                          {col === 0 ? (
+                            <span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute left-1 top-0.5 text-[9px] font-semibold leading-none sm:text-[11px]"
+                              style={{ color: light ? "#779556" : "#EBECD0" }}
+                            >
+                              {rank + 1}
+                            </span>
+                          ) : null}
+                          {piece ? (
+                            <span
+                              className="pointer-events-none absolute inset-[5%] z-[1]"
+                              style={{ filter: "drop-shadow(0 2px 1.5px rgba(0, 0, 0, 0.32))" }}
+                            >
+                              <ChessPiece type={piece.type} color={piece.color} />
+                            </span>
+                          ) : null}
+                          {isTarget && !isCapture ? (
+                            <span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute z-[2] h-[30%] w-[30%] rounded-full"
+                              style={{ background: "rgba(20, 28, 18, 0.22)" }}
+                            />
+                          ) : null}
+                          {isCapture ? (
+                            <span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute inset-[3%] z-[2] rounded-full"
+                              style={{ boxShadow: "inset 0 0 0 5px rgba(20, 28, 18, 0.18)" }}
+                            />
+                          ) : null}
+                        </button>
+                      );
+                    },
+                  )}
+                </div>
               </div>
 
               {promotion ? (
@@ -416,7 +447,9 @@ export function ChessRoom({ code }: { code: string }) {
                           className="flex min-h-[52px] items-center justify-center rounded-[12px] border border-[var(--sh-line)] bg-white text-2xl hover:bg-[var(--sh-accent-soft)]"
                           aria-label={type === "q" ? "Farzin" : type === "r" ? "Rux" : type === "b" ? "Fil" : "Ot"}
                         >
-                          {GLYPHS[type]}
+                          <span className="h-9 w-9">
+                            <ChessPiece type={type} color={myColor ?? "w"} />
+                          </span>
                         </button>
                       ))}
                     </div>
@@ -468,7 +501,7 @@ export function ChessRoom({ code }: { code: string }) {
             </div>
 
             {notice ? (
-              <p role="alert" className="mt-2 rounded-[12px] bg-[#FDEFF2] px-3 py-2 text-xs font-medium text-[#9F1239]">
+              <p role="alert" className="mt-2 rounded-[12px] border border-[#7F1D1D] bg-[#2A1113] px-3 py-2 text-xs font-medium text-[#FCA5A5]">
                 {notice}
               </p>
             ) : null}
@@ -482,7 +515,7 @@ export function ChessRoom({ code }: { code: string }) {
                   Qora tomon bo‘lib o‘ynaysiz. Ismingizni kiriting.
                 </p>
                 {joinError ? (
-                  <p role="alert" className="mt-2 text-xs font-medium text-[#9F1239]">
+                  <p role="alert" className="mt-2 text-xs font-medium text-[#FCA5A5]">
                     {joinError}
                   </p>
                 ) : null}
@@ -530,7 +563,7 @@ export function ChessRoom({ code }: { code: string }) {
                         type="button"
                         onClick={() => void act({ type: "bot", level: level.id })}
                         disabled={pending}
-                        className="min-h-[40px] rounded-[12px] border border-[var(--sh-line)] bg-white px-2 text-[12px] font-semibold transition-colors hover:bg-[var(--sh-accent-soft)]"
+                        className="min-h-[40px] rounded-[12px] border border-[#D7CEF4] bg-white px-2 text-[12px] font-semibold text-[#221C3A] transition-colors hover:bg-[#EFEBFB] disabled:opacity-60"
                         title={level.blurb}
                       >
                         {level.name}

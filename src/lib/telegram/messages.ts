@@ -78,7 +78,7 @@ const COPY = {
     startButton: "Javonni ochish",
     welcomeTitle: "🌒 <b>Noir Arena</b>\n<i>Uch o‘yin. Bir sahna.</i>",
     welcomeBody:
-      "<b>Noir Arena</b> — do‘stlaring bilan o‘ynaydigan 3D sahna.\n\n🎭 <b>Mafia Noir</b> — 5–10 kishi, yashirin rollar, kecha va kunduz\n♟ <b>Shaxmat</b> — sheriging bilan, kod bilan\n🕹 <b>Arcade</b> — 20+ onlayn o‘yin, bir bosishda\n\nJavondan o‘yinni tanla yoki pastdagi tugma bilan stol och.",
+      "Do‘stlaring bilan o‘ynaydigan 3D sahna.\n\n🎭 <b>Mafia Noir</b> — 5–10 kishi, yashirin rollar, kecha va kunduz\n♟️ <b>Shaxmat</b> — sheriging bilan yoki bot bilan\n🕹️ <b>Arcade</b> — 20+ onlayn o‘yin, bir bosishda\n\nJavondan o‘yinni tanla yoki pastdagi tugma bilan stol och.",
     greeting: (name: string) => (name ? `Salom, ${escapeHtml(name)}.` : "Salom."),
     invited: (code: string) => `Seni <b>${escapeHtml(code)}</b> xonasiga taklif qilishdi. Tugmani bos.`,
     help: [
